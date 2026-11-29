@@ -6,10 +6,10 @@
     <title>ระบบคลังเกียรติบัตรออนไลน์ | สภานักเรียนโรงเรียนคำม่วง</title>
     <link rel="icon" href="https://i.postimg.cc/wBN5btrp/rong-re-yn-kham-wng.png" type="image/png">
 
-    <!-- Google Fonts: Noto Sans Thai -->
+    <!-- Google Fonts: Plus Jakarta Sans + Noto Sans Thai -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
 
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -25,10 +25,15 @@
 
     <style>
         body {
-            font-family: 'Noto Sans Thai', sans-serif;
+            font-family: 'Plus Jakarta Sans', 'Noto Sans Thai', sans-serif;
             background-color: #f8fafc;
             color: #1e293b;
             -webkit-tap-highlight-color: transparent;
+        }
+        .cert-code {
+            font-family: 'Plus Jakarta Sans', 'Noto Sans Thai', sans-serif;
+            font-variant-numeric: tabular-nums;
+            letter-spacing: 0.015em;
         }
         .hero-gradient {
             background: linear-gradient(135deg, #d91b42 0%, #a51130 100%);
@@ -427,12 +432,12 @@
                     </div>
                     <h3 class="text-base font-bold text-gray-900">ตรวจสอบความถูกต้องของเกียรติบัตร</h3>
                 </div>
-                <p class="text-xs text-gray-500 mb-4">กรอกเลขที่เกียรติบัตรที่ปรากฏบนเอกสาร เช่น <span class="font-mono font-bold text-gray-700">1612/2569</span> หรือ <span class="font-mono font-bold text-gray-700">KM 1612/2569</span></p>
+                <p class="text-xs text-gray-500 mb-4">กรอกเลขที่เกียรติบัตรที่ปรากฏบนเอกสาร เช่น <span class="cert-code font-bold text-gray-700">1612/2569</span> หรือ <span class="cert-code font-bold text-gray-700">KM 1612/2569</span></p>
 
                 <form onsubmit="handleVerifyCert(event)" class="flex flex-col sm:flex-row gap-2.5">
                     <div class="flex-1 relative">
                         <i class="ph ph-hash absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 text-lg pointer-events-none"></i>
-                        <input type="text" id="verify-certno-input" required placeholder="พิมพ์เลขที่เกียรติบัตร เช่น 1612/2569..." class="w-full bg-gray-50 border border-gray-200 rounded-2xl py-3 pl-10 pr-4 text-sm font-mono text-gray-800 focus:outline-none focus:border-[#d91b42] focus:bg-white">
+                        <input type="text" id="verify-certno-input" required placeholder="พิมพ์เลขที่เกียรติบัตร เช่น KM 1612/2569..." class="cert-code w-full bg-gray-50 border border-gray-200 rounded-2xl py-3 pl-10 pr-4 text-sm text-gray-800 focus:outline-none focus:border-[#d91b42] focus:bg-white">
                     </div>
                     <button type="submit" id="btn-verify-submit" class="px-6 py-3 rounded-2xl bg-[#d91b42] hover:bg-[#b51435] text-white text-sm font-bold flex items-center justify-center gap-1.5 shadow-sm transition-colors shrink-0">
                         <i class="ph-bold ph-magnifying-glass"></i> ตรวจสอบ
@@ -1021,11 +1026,22 @@
             <div class="px-5 py-3.5 border-b border-gray-100 flex items-center justify-between gap-3">
                 <div class="min-w-0">
                     <h3 id="preview-title" class="text-sm sm:text-base font-extrabold text-gray-900 truncate">ตัวอย่างเกียรติบัตร</h3>
-                    <p id="preview-subtitle" class="text-[11px] text-gray-500 truncate"></p>
+                    <p id="preview-subtitle" class="cert-code text-[11px] text-gray-500 truncate"></p>
                 </div>
-                <button type="button" onclick="closePreviewModal()" class="text-gray-400 hover:text-gray-700 bg-gray-100 rounded-full p-2 shrink-0">
-                    <i class="ph-bold ph-x"></i>
-                </button>
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <div id="preview-nav-wrap" class="hidden items-center gap-1 bg-gray-100 rounded-full px-1.5 py-1">
+                        <button type="button" id="btn-preview-prev" onclick="navigatePreviewCert(-1)" title="ใบก่อนหน้า" class="w-7 h-7 rounded-full bg-white hover:bg-red-50 text-gray-700 hover:text-[#d91b42] disabled:opacity-35 flex items-center justify-center shadow-sm transition-colors">
+                            <i class="ph-bold ph-caret-left text-xs"></i>
+                        </button>
+                        <span id="preview-nav-counter" class="cert-code text-[11px] font-bold text-gray-600 px-1.5">1/1</span>
+                        <button type="button" id="btn-preview-next" onclick="navigatePreviewCert(1)" title="ใบถัดไป" class="w-7 h-7 rounded-full bg-white hover:bg-red-50 text-gray-700 hover:text-[#d91b42] disabled:opacity-35 flex items-center justify-center shadow-sm transition-colors">
+                            <i class="ph-bold ph-caret-right text-xs"></i>
+                        </button>
+                    </div>
+                    <button type="button" onclick="closePreviewModal()" class="text-gray-400 hover:text-gray-700 bg-gray-100 rounded-full p-2 shrink-0">
+                        <i class="ph-bold ph-x"></i>
+                    </button>
+                </div>
             </div>
             <div id="preview-body" class="flex-1 bg-gray-100 overflow-auto flex items-center justify-center p-3 min-h-[320px]"></div>
             <div class="px-5 py-3.5 border-t border-gray-100 flex flex-wrap items-center justify-between gap-2 bg-white">
@@ -1483,52 +1499,74 @@
                 </button>
             </div>
 
-            <!-- ปุ่มทางลัดเข้าหน้า Admin (แสดงเฉพาะอีเมลแอดมิน) -->
-            <div id="profile-admin-bar" class="hidden px-5 py-2.5 bg-red-50/70 border-b border-red-100 flex items-center justify-between gap-2">
+            <!-- แถบทางลัดเข้าหน้าจัดการหลังบ้าน (แสดงเฉพาะอีเมลแอดมิน) -->
+            <div id="profile-admin-bar" class="hidden px-5 py-2.5 bg-red-50/80 border-b border-red-100 flex items-center justify-between gap-2">
                 <span class="text-xs font-bold text-[#d91b42] flex items-center gap-1.5">
                     <i class="ph-fill ph-shield-star text-base"></i> บัญชีนี้มีสิทธิ์ผู้ดูแลระบบ
                 </span>
-                <button type="button" onclick="openAdminFromProfile()" class="px-3.5 py-1.5 rounded-xl bg-[#d91b42] hover:bg-[#b51435] text-white text-xs font-bold flex items-center gap-1 shadow-sm transition-colors">
+                <button type="button" onclick="openAdminFromProfile()" class="px-3.5 py-1.5 rounded-full bg-[#d91b42] hover:bg-[#b51435] text-white text-xs font-bold flex items-center gap-1 shadow-sm transition-colors">
                     <i class="ph-bold ph-gear-six"></i> เปิดหน้าจัดการหลังบ้าน
                 </button>
             </div>
 
-            <!-- แท็บสลับ แฟ้มเกียรติบัตรของฉัน / ตั้งค่าโปรไฟล์ -->
-            <div class="flex items-center gap-5 px-5 border-b border-gray-100 bg-white shrink-0">
-                <button type="button" id="proftab-portfolio" onclick="switchProfileTab('portfolio')" class="tab-active py-3 text-xs sm:text-sm flex items-center gap-1.5">
+            <!-- แท็บสลับระหว่าง แฟ้มเกียรติบัตร กับ ตั้งค่าโปรไฟล์ -->
+            <div class="px-5 pt-2.5 border-b border-gray-100 flex items-center gap-5 bg-white">
+                <button type="button" id="proftab-portfolio" onclick="switchProfileTab('portfolio')" class="tab-active pb-2.5 text-xs sm:text-sm flex items-center gap-1.5">
                     <i class="ph-bold ph-certificate"></i> แฟ้มเกียรติบัตรของฉัน
                 </button>
-                <button type="button" id="proftab-settings" onclick="switchProfileTab('settings')" class="tab-inactive py-3 text-xs sm:text-sm flex items-center gap-1.5">
+                <button type="button" id="proftab-settings" onclick="switchProfileTab('settings')" class="tab-inactive pb-2.5 text-xs sm:text-sm flex items-center gap-1.5">
                     <i class="ph-bold ph-user-gear"></i> ตั้งค่าโปรไฟล์
                 </button>
             </div>
 
-            <!-- เนื้อหาภายใน Modal -->
-            <div class="p-5 overflow-y-auto flex-1 bg-gray-50/40">
+            <!-- เนื้อหาของ Modal -->
+            <div class="p-4 sm:p-5 overflow-y-auto flex-1 bg-gray-50/50">
                 <!-- TAB A: แฟ้มเกียรติบัตรของฉัน -->
                 <div id="profsec-portfolio" class="space-y-4">
-                    <div id="profile-portfolio-summary" class="grid grid-cols-2 gap-3">
+                    <div class="grid grid-cols-2 gap-3">
                         <div class="bg-white rounded-2xl border border-gray-100 p-3.5 shadow-sm">
-                            <p class="text-[11px] text-gray-500 font-medium">เกียรติบัตรทั้งหมดของฉัน</p>
-                            <p id="my-cert-total-count" class="text-xl font-extrabold text-[#d91b42] mt-0.5">0 ใบ</p>
+                            <p class="text-[11px] text-gray-500 font-medium mb-0.5">เกียรติบัตรทั้งหมดของฉัน</p>
+                            <p id="my-cert-total-count" class="text-xl font-extrabold text-[#d91b42]">0 ใบ</p>
                         </div>
                         <div class="bg-white rounded-2xl border border-gray-100 p-3.5 shadow-sm">
-                            <p class="text-[11px] text-gray-500 font-medium">ระดับชั้น / ห้อง</p>
-                            <p id="my-profile-class-text" class="text-sm sm:text-base font-extrabold text-gray-800 mt-1 truncate">-</p>
+                            <p class="text-[11px] text-gray-500 font-medium mb-0.5">ระดับชั้น / ห้อง</p>
+                            <p id="my-profile-class-text" class="text-xl font-extrabold text-gray-900">-</p>
                         </div>
                     </div>
 
-                    <!-- แถบตัวกรองปีการศึกษา & คัดลอกสรุปผลงาน -->
-                    <div class="flex flex-wrap items-center justify-between gap-2 bg-white rounded-2xl border border-gray-100 p-3 shadow-sm">
-                        <div class="relative min-w-[140px] flex-1 sm:flex-none">
-                            <select id="my-portfolio-year-filter" onchange="renderMyPortfolioCerts()" class="w-full bg-gray-50 border border-gray-200 rounded-xl py-2 pl-3 pr-8 text-xs font-bold text-gray-700 focus:outline-none focus:border-[#d91b42] appearance-none">
-                                <option value="">ทุกปีการศึกษา</option>
-                            </select>
-                            <i class="ph-bold ph-caret-down absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 text-[10px] pointer-events-none"></i>
+                    <!-- แถบค้นหา กรองปี สลับมุมมอง และเครื่องมือในแฟ้ม -->
+                    <div class="bg-white rounded-2xl border border-gray-100 p-3 shadow-sm space-y-2.5">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <div class="relative flex-1 min-w-[160px]">
+                                <i class="ph ph-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm pointer-events-none"></i>
+                                <input type="text" id="my-portfolio-search" oninput="renderMyPortfolioCerts()" placeholder="ค้นหาชื่อกิจกรรม รางวัล หรือเลขที่ KM..." class="w-full bg-gray-50 border border-gray-200 rounded-xl py-2 pl-8 pr-3 text-xs text-gray-800 focus:outline-none focus:border-[#d91b42] focus:bg-white">
+                            </div>
+                            <div class="relative min-w-[130px]">
+                                <select id="my-portfolio-year-filter" onchange="renderMyPortfolioCerts()" class="w-full bg-gray-50 border border-gray-200 rounded-xl py-2 pl-3 pr-7 text-xs font-bold text-gray-700 focus:outline-none focus:border-[#d91b42] appearance-none">
+                                    <option value="">ทุกปีการศึกษา</option>
+                                </select>
+                                <i class="ph-bold ph-caret-down absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 text-[10px] pointer-events-none"></i>
+                            </div>
                         </div>
-                        <button type="button" onclick="copyMyPortfolioSummary()" class="px-3.5 py-2 rounded-xl bg-gray-900 hover:bg-black text-white text-xs font-bold flex items-center gap-1.5 shadow-sm transition-colors">
-                            <i class="ph-bold ph-copy"></i> คัดลอกสรุปผลงาน (Portfolio)
-                        </button>
+
+                        <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-gray-50">
+                            <div class="inline-flex items-center bg-gray-50 border border-gray-200 rounded-xl p-0.5">
+                                <button type="button" id="btn-my-view-list" onclick="setMyPortfolioViewMode('list')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold flex items-center gap-1 transition-colors bg-[#d91b42] text-white shadow-sm">
+                                    <i class="ph-bold ph-list-bullets"></i> รายชื่อ
+                                </button>
+                                <button type="button" id="btn-my-view-gallery" onclick="setMyPortfolioViewMode('gallery')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold flex items-center gap-1 transition-colors text-gray-600 hover:bg-gray-100">
+                                    <i class="ph-bold ph-images"></i> แกลเลอรี
+                                </button>
+                            </div>
+                            <div class="flex items-center gap-1.5">
+                                <button type="button" onclick="copyMyPortfolioSummary()" class="px-3 py-1.5 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-800 text-[11px] font-bold flex items-center gap-1 transition-colors">
+                                    <i class="ph-bold ph-copy"></i> คัดลอกรายการ
+                                </button>
+                                <button type="button" onclick="printMyCertSummary()" class="px-3 py-1.5 rounded-xl bg-gray-900 hover:bg-black text-white text-[11px] font-bold flex items-center gap-1 shadow-sm transition-colors">
+                                    <i class="ph-bold ph-printer"></i> พิมพ์ / PDF
+                                </button>
+                            </div>
+                        </div>
                     </div>
 
                     <div id="profile-portfolio-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
@@ -1537,6 +1575,24 @@
                 <!-- TAB B: ตั้งค่าโปรไฟล์ -->
                 <div id="profsec-settings" class="hidden">
                     <form onsubmit="handleSaveUserProfile(event)" class="bg-white rounded-2xl border border-gray-100 p-4 sm:p-5 shadow-sm space-y-3.5">
+                        <!-- เปลี่ยนรูปโปรไฟล์ -->
+                        <div class="flex items-center gap-4 pb-3 border-b border-gray-100">
+                            <div class="relative shrink-0">
+                                <img id="prof-avatar-preview" src="" alt="รูปโปรไฟล์" class="w-16 h-16 rounded-full object-cover border-2 border-red-100 shadow-sm bg-gray-100">
+                                <label for="prof-avatar-file" class="absolute -bottom-1 -right-1 w-7 h-7 rounded-full bg-[#d91b42] hover:bg-[#b51435] text-white flex items-center justify-center shadow cursor-pointer transition-colors" title="เปลี่ยนรูปโปรไฟล์">
+                                    <i class="ph-bold ph-camera text-xs"></i>
+                                </label>
+                                <input type="file" id="prof-avatar-file" accept="image/*" onchange="handleProfileAvatarSelect(event)" class="hidden">
+                            </div>
+                            <div class="min-w-0 flex-1">
+                                <p class="text-xs font-extrabold text-gray-900">รูปโปรไฟล์ของคุณ</p>
+                                <p id="prof-avatar-status" class="text-[11px] text-gray-500 mt-0.5">เลือกรูปใหม่จากเครื่อง ระบบจะครอปและย่อขนาดให้อัตโนมัติ</p>
+                                <label for="prof-avatar-file" class="inline-flex items-center gap-1 mt-1.5 px-3 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-[#d91b42] text-[11px] font-bold cursor-pointer transition-colors">
+                                    <i class="ph-bold ph-image"></i> เปลี่ยนรูปโปรไฟล์
+                                </label>
+                            </div>
+                        </div>
+
                         <div class="bg-blue-50/70 border border-blue-100 rounded-xl p-3 text-[11px] text-blue-900 flex items-start gap-2 leading-relaxed">
                             <i class="ph-fill ph-info text-blue-600 text-sm shrink-0 mt-0.5"></i>
                             <span>แยกกรอก <strong>ชื่อ-นามสกุล (ภาษาไทย และ ภาษาอังกฤษ)</strong> เพื่อให้ระบบจับคู่เกียรติบัตรได้ครบทุกใบ แม้ใบนั้นจะไม่มีคำนำหน้าหรือเปลี่ยนคำนำหน้าจาก ด.ช./ด.ญ. เป็น นาย/นางสาว</span>
@@ -1650,7 +1706,11 @@
         let currentDetailLevelFilter = 'all';
         let detailVisibleCount = 24;
         let currentPreviewCertId = '';
+        let currentPreviewList = [];
+        let currentPreviewIsAdmin = false;
         let lastMyPortfolioCerts = [];
+        let myPortfolioViewMode = 'list';
+        let pendingAvatarData = null;
         let uploadQueue = [];
         let selectedCertIds = new Set();
         let lastRenderedAdminCerts = [];
@@ -2249,13 +2309,14 @@
             const displayDate = formatThaiDateDisplay(c.issueDate);
             const isSaved = isCertSavedByUser(c.id);
             const safeCertNo = escapeHtml(c.certNo || '').replace(/'/g, "\\'");
+            const previewSrc = options.previewSource || 'public';
 
             return `
                 <div class="bg-white rounded-[22px] border border-gray-100 shadow-sm hover:shadow-md hover:border-red-100 transition-all p-4 flex flex-col justify-between gap-3">
                     <div>
                         <div class="flex items-start justify-between gap-2 mb-2">
                             <div class="flex flex-wrap items-center gap-1.5">
-                                ${hasCertNo ? `<span class="px-2 py-0.5 rounded-full bg-red-50 text-[#d91b42] text-[10px] font-mono font-bold">เลขที่ ${escapeHtml(c.certNo)}</span>` : ''}
+                                ${hasCertNo ? `<span class="cert-code px-2.5 py-0.5 rounded-full bg-red-50 text-[#d91b42] text-[11px] font-bold">KM ${escapeHtml(c.certNo)}</span>` : ''}
                                 ${isClass ? `<span class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 text-[10px] font-bold">ห้องเรียน</span>` : ''}
                                 ${gradeRoom ? `<span class="px-2 py-0.5 rounded-full bg-gray-100 text-gray-600 text-[10px] font-bold">${escapeHtml(gradeRoom)}</span>` : ''}
                                 ${options.savedBadge ? `<span class="px-2 py-0.5 rounded-full bg-pink-50 text-[#d91b42] text-[10px] font-bold">เก็บไว้เอง</span>` : ''}
@@ -2282,18 +2343,16 @@
                         </div>
                     </div>
 
-                    <div class="space-y-1.5 pt-2.5 border-t border-gray-50">
-                        <div class="grid grid-cols-2 gap-2">
-                            <button type="button" onclick="openPreviewModal('${safeId}')" class="py-2 px-3 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-bold flex items-center justify-center gap-1.5 transition-colors">
-                                <i class="ph-bold ph-eye"></i> ดูตัวอย่าง
-                            </button>
-                            <a href="${escapeHtml(getDriveDownloadUrl(c.fileId))}" target="_blank" rel="noopener" class="py-2 px-3 rounded-xl bg-[#d91b42] hover:bg-[#b51435] text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm transition-colors">
-                                <i class="ph-bold ph-download-simple"></i> ดาวน์โหลด
-                            </a>
-                        </div>
+                    <div class="pt-2.5 border-t border-gray-50 flex items-center gap-1.5">
+                        <button type="button" onclick="openPreviewModal('${safeId}', false, '${previewSrc}')" class="flex-1 py-2 px-2.5 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-bold flex items-center justify-center gap-1 transition-colors">
+                            <i class="ph-bold ph-eye"></i> ดูตัวอย่าง
+                        </button>
+                        <a href="${escapeHtml(getDriveDownloadUrl(c.fileId))}" target="_blank" rel="noopener" class="flex-1 py-2 px-2.5 rounded-xl bg-[#d91b42] hover:bg-[#b51435] text-white text-xs font-bold flex items-center justify-center gap-1 shadow-sm transition-colors">
+                            <i class="ph-bold ph-download-simple"></i> ดาวน์โหลด
+                        </a>
                         ${options.showVerifyLink && hasCertNo ? `
-                            <button type="button" onclick="copyCertVerifyLink('${safeCertNo}')" class="w-full py-1.5 px-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-[11px] font-bold flex items-center justify-center gap-1 transition-colors">
-                                <i class="ph-bold ph-shield-check"></i> คัดลอกลิงก์ยืนยันสำหรับแปะ Portfolio
+                            <button type="button" onclick="copyCertVerifyLink('${safeCertNo}')" title="คัดลอกลิงก์ยืนยันเลขที่ KM" class="w-9 h-9 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0 transition-colors">
+                                <i class="ph-bold ph-shield-check text-base"></i>
                             </button>` : ''}
                     </div>
                 </div>`;
@@ -2917,7 +2976,7 @@
                                 <div class="space-y-1">
                                     ${!hideName ? `<p class="text-xs sm:text-sm font-extrabold text-gray-900 line-clamp-1">${escapeHtml(c.recipientName)}</p>` : ''}
                                     <div class="flex flex-wrap items-center gap-1.5">
-                                        ${hasCertNo ? `<span class="px-2 py-0.5 rounded-full bg-red-50 text-[#d91b42] text-[10px] font-mono font-bold">${escapeHtml(c.certNo)}</span>` : ''}
+                                        ${hasCertNo ? `<span class="cert-code px-2.5 py-0.5 rounded-full bg-red-50 text-[#d91b42] text-[10px] font-bold">KM ${escapeHtml(c.certNo)}</span>` : ''}
                                         ${gr ? `<span class="px-2 py-0.5 rounded-full bg-gray-100 text-gray-600 text-[10px] font-bold">${escapeHtml(gr)}</span>` : ''}
                                         ${c.award ? `<span class="text-[11px] font-bold text-amber-700 inline-flex items-center gap-1"><i class="ph-fill ph-medal"></i> ${escapeHtml(c.award)}</span>` : ''}
                                     </div>
@@ -3063,7 +3122,7 @@
             ta.select();
             try {
                 document.execCommand('copy');
-                showToast('คัดลอกลิงก์ยืนยันเกียรติบัตรแล้ว นำไปทำ QR แปะ Portfolio ได้เลย', 'success');
+                showToast('คัดลอกลิงก์ยืนยันเกียรติบัตรเรียบร้อยแล้ว', 'success');
             } catch (e) {
                 showToast('ไม่สามารถคัดลอกลิงก์ได้', 'error');
             }
@@ -3131,8 +3190,8 @@
 
                             <div class="px-5 py-2 divide-y divide-gray-100 text-xs sm:text-sm">
                                 <div class="py-3 flex items-start justify-between gap-4">
-                                    <span class="text-gray-500 font-medium shrink-0">เลขที่เกียรติบัตร</span>
-                                    <span class="font-mono font-extrabold text-[#d91b42] text-right">${escapeHtml(c.certNo || '-')}</span>
+                                    <span class="text-gray-500 font-medium shrink-0">รหัสเกียรติบัตร</span>
+                                    <span class="cert-code font-extrabold text-[#d91b42] text-right">${c.certNo ? `KM ${escapeHtml(c.certNo)}` : '-'}</span>
                                 </div>
                                 <div class="py-3 flex items-start justify-between gap-4">
                                     <span class="text-gray-500 font-medium shrink-0">ผู้ได้รับเกียรติบัตร</span>
@@ -3196,12 +3255,39 @@
             toggleSaveCertToPortfolio(currentPreviewCertId);
         }
 
-        function openPreviewModal(certId, isAdminSource = false) {
-            const list = isAdminSource ? adminCertificates : publicCertificates;
-            const cert = list.find(c => String(c.id) === String(certId)) || publicCertificates.find(c => String(c.id) === String(certId));
-            if (!cert) return;
+        function updatePreviewNavUI() {
+            const navWrap = document.getElementById('preview-nav-wrap');
+            const prevBtn = document.getElementById('btn-preview-prev');
+            const nextBtn = document.getElementById('btn-preview-next');
+            const counterEl = document.getElementById('preview-nav-counter');
+            if (!navWrap) return;
 
+            const idx = currentPreviewList.findIndex(c => String(c.id) === String(currentPreviewCertId));
+            if (currentPreviewList.length > 1 && idx !== -1) {
+                navWrap.classList.remove('hidden');
+                navWrap.classList.add('flex');
+                if (counterEl) counterEl.textContent = `${idx + 1}/${currentPreviewList.length}`;
+                if (prevBtn) prevBtn.disabled = idx <= 0;
+                if (nextBtn) nextBtn.disabled = idx >= currentPreviewList.length - 1;
+            } else {
+                navWrap.classList.add('hidden');
+                navWrap.classList.remove('flex');
+            }
+        }
+
+        function navigatePreviewCert(delta) {
+            if (!currentPreviewList || currentPreviewList.length <= 1) return;
+            const idx = currentPreviewList.findIndex(c => String(c.id) === String(currentPreviewCertId));
+            const nextIdx = idx + delta;
+            if (idx === -1 || nextIdx < 0 || nextIdx >= currentPreviewList.length) return;
+            renderPreviewCertContent(currentPreviewList[nextIdx], currentPreviewIsAdmin);
+        }
+
+        function renderPreviewCertContent(cert, isAdminSource) {
+            if (!cert) return;
             currentPreviewCertId = String(cert.id);
+            currentPreviewIsAdmin = Boolean(isAdminSource);
+
             const saveBtn = document.getElementById('preview-save-btn');
             if (saveBtn) {
                 saveBtn.classList.toggle('hidden', isAdminSource);
@@ -3213,7 +3299,7 @@
 
             const titleName = isRandomFileName(cert.recipientName) ? (formatGradeRoom(cert) || 'ตัวอย่างเกียรติบัตร') : cert.recipientName;
             document.getElementById('preview-title').textContent = titleName;
-            document.getElementById('preview-subtitle').textContent = `${act ? act.name : ''} ${cert.certNo ? `• เลขที่ ${cert.certNo}` : ''}`.trim();
+            document.getElementById('preview-subtitle').textContent = `${act ? act.name : ''} ${cert.certNo ? `• KM ${cert.certNo}` : ''}`.trim();
 
             document.getElementById('preview-open-drive').href = getDriveViewUrl(cert.fileId);
             document.getElementById('preview-download-btn').href = getDriveDownloadUrl(cert.fileId);
@@ -3225,12 +3311,34 @@
                 body.innerHTML = `<img src="${escapeHtml(getDriveImageUrl(cert.fileId))}" alt="ตัวอย่างเกียรติบัตร" class="max-w-full max-h-[68vh] rounded-xl shadow-md object-contain bg-white" onerror="this.onerror=null;this.src='${escapeHtml(getDriveThumbUrl(cert.fileId, 'w1200'))}'">`;
             }
 
+            updatePreviewNavUI();
+        }
+
+        function openPreviewModal(certId, isAdminSource = false, sourceHint = 'public') {
+            let list = [];
+            if (isAdminSource) {
+                list = lastRenderedAdminCerts.length > 0 ? lastRenderedAdminCerts : adminCertificates;
+            } else if (sourceHint === 'portfolio' && lastMyPortfolioCerts.length > 0) {
+                list = lastMyPortfolioCerts;
+            } else if (currentActivityDetail) {
+                list = publicCertificates.filter(c => String(c.activityId) === String(currentActivityDetail.id));
+            } else {
+                list = publicCertificates;
+            }
+
+            const cert = list.find(c => String(c.id) === String(certId)) ||
+                (isAdminSource ? adminCertificates : publicCertificates).find(c => String(c.id) === String(certId));
+            if (!cert) return;
+
+            currentPreviewList = list.some(c => String(c.id) === String(cert.id)) ? list : [cert];
+            renderPreviewCertContent(cert, isAdminSource);
             document.getElementById('modal-preview').classList.remove('hidden');
         }
 
         function closePreviewModal() {
             document.getElementById('modal-preview').classList.add('hidden');
             document.getElementById('preview-body').innerHTML = '';
+            currentPreviewList = [];
         }
 
         // ================= ADMIN AUTH & NAVIGATION =================
@@ -4661,6 +4769,14 @@
             document.getElementById('profile-admin-badge').classList.toggle('hidden', !isGoogleAdmin);
             document.getElementById('profile-admin-bar').classList.toggle('hidden', !(isGoogleAdmin && adminToken));
 
+            pendingAvatarData = null;
+            const avPreview = document.getElementById('prof-avatar-preview');
+            const avStatus = document.getElementById('prof-avatar-status');
+            const avFile = document.getElementById('prof-avatar-file');
+            if (avPreview) avPreview.src = avatar;
+            if (avStatus) avStatus.textContent = 'เลือกรูปใหม่จากเครื่อง ระบบจะครอปและย่อขนาดให้อัตโนมัติ';
+            if (avFile) avFile.value = '';
+
             const fallback = (!currentUser.firstNameTh && currentUser.fullName) ? parseLegacyFullName(currentUser.fullName) : null;
             document.getElementById('prof-input-prefix').value = currentUser.prefix || (fallback ? fallback.prefix : '');
             document.getElementById('prof-input-fname-th').value = currentUser.firstNameTh || (fallback ? fallback.firstNameTh : '');
@@ -4676,10 +4792,69 @@
             const classText = formatGradeRoom(currentUser) || '-';
             document.getElementById('my-profile-class-text').textContent = classText;
 
+            const mySearch = document.getElementById('my-portfolio-search');
+            if (mySearch) mySearch.value = '';
             populateMyPortfolioYearFilter();
+            updateMyPortfolioViewButtons();
             renderMyPortfolioCerts();
             switchProfileTab(initialTab);
             document.getElementById('modal-user-profile').classList.remove('hidden');
+        }
+
+        function handleProfileAvatarSelect(e) {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+            if (!file.type.startsWith('image/')) {
+                showToast('กรุณาเลือกไฟล์รูปภาพเท่านั้น', 'error');
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = () => {
+                const img = new Image();
+                img.onload = () => {
+                    const size = 400;
+                    const canvas = document.createElement('canvas');
+                    canvas.width = size;
+                    canvas.height = size;
+                    const ctx = canvas.getContext('2d');
+                    const minSide = Math.min(img.width, img.height);
+                    const sx = (img.width - minSide) / 2;
+                    const sy = (img.height - minSide) / 2;
+                    ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+
+                    const dataUrl = canvas.toDataURL('image/jpeg', 0.86);
+                    const base64 = dataUrl.split(',')[1] || '';
+                    pendingAvatarData = {
+                        base64,
+                        fileName: `avatar_${Date.now()}.jpg`,
+                        mimeType: 'image/jpeg'
+                    };
+
+                    const avPreview = document.getElementById('prof-avatar-preview');
+                    const avStatus = document.getElementById('prof-avatar-status');
+                    if (avPreview) avPreview.src = dataUrl;
+                    if (avStatus) avStatus.innerHTML = '<span class="text-emerald-600 font-bold">เลือกรูปใหม่แล้ว — กดปุ่ม "บันทึกโปรไฟล์" ด้านล่างเพื่อใช้งาน</span>';
+                };
+                img.src = reader.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function setMyPortfolioViewMode(mode) {
+            myPortfolioViewMode = mode === 'gallery' ? 'gallery' : 'list';
+            updateMyPortfolioViewButtons();
+            renderMyPortfolioCerts();
+        }
+
+        function updateMyPortfolioViewButtons() {
+            const btnList = document.getElementById('btn-my-view-list');
+            const btnGal = document.getElementById('btn-my-view-gallery');
+            if (!btnList || !btnGal) return;
+            const activeCls = 'px-2.5 py-1 rounded-lg text-[11px] font-bold flex items-center gap-1 transition-colors bg-[#d91b42] text-white shadow-sm';
+            const inactiveCls = 'px-2.5 py-1 rounded-lg text-[11px] font-bold flex items-center gap-1 transition-colors text-gray-600 hover:bg-gray-100';
+            btnList.className = myPortfolioViewMode === 'list' ? activeCls : inactiveCls;
+            btnGal.className = myPortfolioViewMode === 'gallery' ? activeCls : inactiveCls;
         }
 
         function switchProfileTab(tab) {
@@ -4767,10 +4942,15 @@
 
             const allMatched = getMyPortfolioMatchedCerts();
             const yearFilter = document.getElementById('my-portfolio-year-filter') ? document.getElementById('my-portfolio-year-filter').value : '';
+            const q = document.getElementById('my-portfolio-search') ? String(document.getElementById('my-portfolio-search').value || '').trim().toLowerCase() : '';
             const filtered = allMatched.filter(c => {
-                if (!yearFilter) return true;
                 const act = actMap[c.activityId];
-                return act && String(act.year) === String(yearFilter);
+                if (yearFilter && !(act && String(act.year) === String(yearFilter))) return false;
+                if (q) {
+                    const hay = `${c.recipientName || ''} ${c.certNo || ''} km ${c.certNo || ''} ${c.award || ''} ${act ? act.name : ''}`.toLowerCase();
+                    if (!hay.includes(q)) return false;
+                }
+                return true;
             });
 
             lastMyPortfolioCerts = filtered;
@@ -4791,19 +4971,53 @@
 
             if (filtered.length === 0) {
                 const labelName = currentUser.fullName || [currentUser.firstNameTh, currentUser.lastNameTh].filter(Boolean).join(' ') || currentUser.studentId || '';
+                listEl.className = 'grid grid-cols-1 gap-3';
                 listEl.innerHTML = `
                     <div class="col-span-full bg-white rounded-2xl border border-gray-100 p-7 text-center">
                         <i class="ph-duotone ph-folder-dashed text-4xl text-gray-300 mb-2"></i>
-                        <p class="text-sm font-bold text-gray-700 mb-1">ยังไม่พบเกียรติบัตรที่ตรงกับ "${escapeHtml(labelName)}"</p>
+                        <p class="text-sm font-bold text-gray-700 mb-1">${q ? 'ไม่พบเกียรติบัตรที่ตรงกับคำค้นหาในแฟ้ม' : `ยังไม่พบเกียรติบัตรที่ตรงกับ "${escapeHtml(labelName)}"`}</p>
                         <p class="text-xs text-gray-400 leading-relaxed">หากเกียรติบัตรของคุณอยู่ในโหมดแกลเลอรี หรือชื่อสะกดต่างกัน สามารถเปิดดูใบนั้นแล้วกดปุ่ม <strong>ไอคอนบุ๊กมาร์ก (เก็บเข้าแฟ้ม)</strong> เพื่อดึงมาเก็บไว้ที่นี่ได้ทันที</p>
                     </div>`;
                 return;
             }
 
-            listEl.innerHTML = filtered.map(c => buildCertCardHTML(c, actMap[c.activityId], true, {
-                savedBadge: savedSet.has(String(c.id)),
-                showVerifyLink: true
-            })).join('');
+            if (myPortfolioViewMode === 'gallery') {
+                listEl.className = 'grid grid-cols-1 sm:grid-cols-2 gap-3';
+                listEl.innerHTML = filtered.map(c => {
+                    const act = actMap[c.activityId];
+                    const safeId = escapeHtml(c.id).replace(/'/g, "\\'");
+                    const hasCertNo = Boolean(String(c.certNo || '').trim());
+                    const thumbUrl = getDriveThumbUrl(c.fileId, 'w800');
+                    return `
+                        <div class="bg-white rounded-[20px] border border-gray-100 shadow-sm overflow-hidden flex flex-col">
+                            <div onclick="openPreviewModal('${safeId}', false, 'portfolio')" class="aspect-[1.414/1] bg-gray-100 relative overflow-hidden cursor-pointer group">
+                                <img src="${escapeHtml(thumbUrl)}" alt="เกียรติบัตร" loading="lazy" class="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300" onerror="this.src='https://placehold.co/600x420/f1f5f9/94a3b8?text=Certificate'">
+                                ${hasCertNo ? `<span class="cert-code absolute top-2 left-2 px-2 py-0.5 rounded-full bg-white/95 text-[#d91b42] text-[10px] font-bold shadow-sm">KM ${escapeHtml(c.certNo)}</span>` : ''}
+                            </div>
+                            <div class="p-3 flex flex-col justify-between flex-1 gap-2">
+                                <div>
+                                    <p class="text-xs font-extrabold text-gray-900 line-clamp-1">${escapeHtml(act ? act.name : c.recipientName)}</p>
+                                    <p class="text-[11px] text-amber-700 font-bold line-clamp-1 mt-0.5">${escapeHtml(c.award || (act && act.year ? `ปีการศึกษา ${act.year}` : ''))}</p>
+                                </div>
+                                <div class="grid grid-cols-2 gap-1.5">
+                                    <button type="button" onclick="openPreviewModal('${safeId}', false, 'portfolio')" class="py-1.5 px-2 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-700 text-[11px] font-bold flex items-center justify-center gap-1">
+                                        <i class="ph-bold ph-eye"></i> ดูภาพ
+                                    </button>
+                                    <a href="${escapeHtml(getDriveDownloadUrl(c.fileId))}" target="_blank" rel="noopener" class="py-1.5 px-2 rounded-xl bg-[#d91b42] hover:bg-[#b51435] text-white text-[11px] font-bold flex items-center justify-center gap-1">
+                                        <i class="ph-bold ph-download-simple"></i> โหลด
+                                    </a>
+                                </div>
+                            </div>
+                        </div>`;
+                }).join('');
+            } else {
+                listEl.className = 'grid grid-cols-1 sm:grid-cols-2 gap-3';
+                listEl.innerHTML = filtered.map(c => buildCertCardHTML(c, actMap[c.activityId], true, {
+                    savedBadge: savedSet.has(String(c.id)),
+                    showVerifyLink: true,
+                    previewSource: 'portfolio'
+                })).join('');
+            }
         }
 
         function copyMyPortfolioSummary() {
@@ -4817,7 +5031,7 @@
             const fullName = currentUser.fullName || [currentUser.prefix + (currentUser.firstNameTh || ''), currentUser.lastNameTh].filter(Boolean).join(' ').trim() || currentUser.googleName || '';
             const classText = formatGradeRoom(currentUser);
             const lines = [
-                `สรุปผลงานและเกียรติบัตร: ${fullName}${classText ? ` (${classText})` : ''}`,
+                `รายการเกียรติบัตร: ${fullName}${classText ? ` (${classText})` : ''}`,
                 `จำนวนทั้งหมด ${lastMyPortfolioCerts.length} รายการ`,
                 '----------------------------------------'
             ];
@@ -4827,7 +5041,7 @@
                 const actName = act ? act.name : 'กิจกรรมโรงเรียนคำม่วง';
                 const year = act && act.year ? `ปีการศึกษา ${act.year}` : '';
                 const award = c.award ? `[${c.award}] ` : '';
-                const certNo = c.certNo ? ` (เลขที่ ${c.certNo})` : '';
+                const certNo = c.certNo ? ` (KM ${c.certNo})` : '';
                 lines.push(`${idx + 1}. ${award}${actName}${year ? ` - ${year}` : ''}${certNo}`);
             });
 
@@ -4839,11 +5053,95 @@
             ta.select();
             try {
                 document.execCommand('copy');
-                showToast('คัดลอกสรุปผลงานสำหรับใส่ Portfolio เรียบร้อยแล้ว', 'success');
+                showToast('คัดลอกรายการเกียรติบัตรเรียบร้อยแล้ว', 'success');
             } catch (e) {
                 showToast('ไม่สามารถคัดลอกข้อความได้', 'error');
             }
             ta.remove();
+        }
+
+        function printMyCertSummary() {
+            if (!lastMyPortfolioCerts || lastMyPortfolioCerts.length === 0) {
+                return showToast('ยังไม่มีรายการเกียรติบัตรในแฟ้มสำหรับพิมพ์', 'info');
+            }
+
+            const actMap = {};
+            publicActivities.forEach(a => { actMap[a.id] = a; });
+
+            const fullName = currentUser.fullName || [currentUser.prefix + (currentUser.firstNameTh || ''), currentUser.lastNameTh].filter(Boolean).join(' ').trim() || currentUser.googleName || '-';
+            const enName = [currentUser.firstNameEn, currentUser.lastNameEn].filter(Boolean).join(' ');
+            const classText = formatGradeRoom(currentUser) || '-';
+            const sidText = currentUser.studentId || '-';
+
+            const rowsHtml = lastMyPortfolioCerts.map((c, i) => {
+                const act = actMap[c.activityId];
+                return `
+                    <tr>
+                        <td style="text-align:center;">${i + 1}</td>
+                        <td style="white-space:nowrap;font-weight:700;color:#b91c3c;">${c.certNo ? `KM ${escapeHtml(c.certNo)}` : '-'}</td>
+                        <td>${escapeHtml(act ? act.name : '-')}</td>
+                        <td>${escapeHtml(c.award || '-')}</td>
+                        <td style="text-align:center;">${escapeHtml(act ? act.year : '-')}</td>
+                        <td style="white-space:nowrap;">${escapeHtml(formatThaiDateDisplay(c.issueDate) || '-')}</td>
+                    </tr>`;
+            }).join('');
+
+            const win = window.open('', '_blank');
+            if (!win) {
+                return showToast('เบราว์เซอร์บล็อกหน้าต่างพิมพ์ กรุณาอนุญาตป๊อปอัปแล้วลองใหม่', 'error');
+            }
+            win.document.write(`<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<title>ใบสรุปรายการเกียรติบัตร - ${escapeHtml(fullName)}</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+  body { font-family: 'Plus Jakarta Sans', 'Noto Sans Thai', sans-serif; color: #1e293b; margin: 28px; }
+  .head { display: flex; align-items: center; gap: 14px; border-bottom: 2px solid #d91b42; padding-bottom: 12px; margin-bottom: 18px; }
+  .head img { width: 54px; height: 54px; object-fit: contain; }
+  .head h1 { margin: 0; font-size: 18px; font-weight: 800; color: #0f172a; }
+  .head p { margin: 2px 0 0; font-size: 12px; color: #64748b; }
+  .meta { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px 18px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px 16px; margin-bottom: 18px; font-size: 13px; }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  th, td { border: 1px solid #cbd5e1; padding: 8px 10px; text-align: left; vertical-align: top; }
+  th { background: #fff1f2; color: #9f1239; font-weight: 700; }
+  .foot { margin-top: 18px; font-size: 11px; color: #64748b; text-align: right; }
+  @media print { body { margin: 14mm; } .no-print { display: none; } }
+</style>
+</head>
+<body>
+  <div class="head">
+    <img src="https://i.postimg.cc/wBN5btrp/rong-re-yn-kham-wng.png" alt="Logo">
+    <div>
+      <h1>สรุปรายการเกียรติบัตร</h1>
+      <p>ระบบคลังเกียรติบัตรออนไลน์ สภานักเรียนโรงเรียนคำม่วง</p>
+    </div>
+  </div>
+  <div class="meta">
+    <div><strong>ชื่อ-นามสกุล:</strong> ${escapeHtml(fullName)}${enName ? ` (${escapeHtml(enName)})` : ''}</div>
+    <div><strong>ระดับชั้น / ห้อง:</strong> ${escapeHtml(classText)}</div>
+    <div><strong>เลขประจำตัวนักเรียน:</strong> ${escapeHtml(sidText)}</div>
+    <div><strong>จำนวนเกียรติบัตรทั้งหมด:</strong> ${lastMyPortfolioCerts.length} ใบ</div>
+  </div>
+  <table>
+    <thead>
+      <tr>
+        <th style="width:42px;text-align:center;">ที่</th>
+        <th style="width:110px;">รหัสเกียรติบัตร</th>
+        <th>ชื่อกิจกรรม</th>
+        <th>รางวัล / ประเภท</th>
+        <th style="width:72px;text-align:center;">ปีการศึกษา</th>
+        <th style="width:115px;">วันที่ออก</th>
+      </tr>
+    </thead>
+    <tbody>${rowsHtml}</tbody>
+  </table>
+  <div class="foot">ออกเอกสารจากระบบคลังเกียรติบัตรออนไลน์ สภานักเรียนโรงเรียนคำม่วง</div>
+  <script>window.onload = function(){ setTimeout(function(){ window.print(); }, 350); };<\/script>
+</body>
+</html>`);
+            win.document.close();
         }
 
         async function handleSaveUserProfile(e) {
@@ -4867,16 +5165,28 @@
                     room: document.getElementById('prof-input-room').value.trim(),
                     bio: document.getElementById('prof-input-bio').value.trim()
                 };
+                if (pendingAvatarData && pendingAvatarData.base64) {
+                    data.avatarBase64 = pendingAvatarData.base64;
+                    data.avatarFileName = pendingAvatarData.fileName;
+                    data.avatarMimeType = pendingAvatarData.mimeType;
+                }
+
                 const res = await apiPost({ action: 'saveUserProfile', userToken, data });
                 if (!res || !res.success) {
                     if (res && res.userAuthError) logoutUser();
                     throw new Error((res && res.error) || 'บันทึกโปรไฟล์ไม่สำเร็จ');
                 }
 
+                pendingAvatarData = null;
                 currentUser = res.profile || Object.assign({}, currentUser, data);
                 sessionStorage.setItem('kmsc_user_profile', JSON.stringify(currentUser));
                 renderHeaderUserUI();
-                document.getElementById('profile-display-name').textContent = currentUser.nickname || currentUser.fullName || currentUser.googleName || 'ผู้ใช้';
+                const updatedName = currentUser.nickname || currentUser.fullName || currentUser.googleName || 'ผู้ใช้';
+                const updatedAvatar = currentUser.picture || `https://placehold.co/80x80/d91b42/ffffff?text=${encodeURIComponent(updatedName.charAt(0).toUpperCase())}`;
+                document.getElementById('profile-avatar-img').src = updatedAvatar;
+                const avPreview = document.getElementById('prof-avatar-preview');
+                if (avPreview) avPreview.src = updatedAvatar;
+                document.getElementById('profile-display-name').textContent = updatedName;
                 document.getElementById('my-profile-class-text').textContent = formatGradeRoom(currentUser) || '-';
                 populateMyPortfolioYearFilter();
                 renderMyPortfolioCerts();
@@ -4925,6 +5235,14 @@
         window.addEventListener('DOMContentLoaded', () => {
             initSecretLogoTap();
             loadPublicData();
+        });
+
+        window.addEventListener('keydown', (e) => {
+            const modal = document.getElementById('modal-preview');
+            if (!modal || modal.classList.contains('hidden')) return;
+            if (e.key === 'ArrowLeft') navigatePreviewCert(-1);
+            else if (e.key === 'ArrowRight') navigatePreviewCert(1);
+            else if (e.key === 'Escape') closePreviewModal();
         });
     </script>
 </body>
