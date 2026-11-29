@@ -499,6 +499,12 @@
             <!-- กล่องแสดงโฟลเดอร์ย่อยลิงก์ภายนอก (เมื่อกิจกรรมมีหลายลิงก์ เช่น Part 1, Part 2, Part 3) -->
             <div id="detail-external-links-box" class="hidden mb-5"></div>
 
+            <!-- แถบปุ่มเลือกเดือน / หมวดหมู่ย่อย และปุ่มกรอง ม.ต้น / ม.ปลาย -->
+            <div id="detail-quick-filters" class="hidden mb-4 space-y-2.5">
+                <div id="detail-subfolder-pills" class="hidden flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5"></div>
+                <div id="detail-level-pills" class="hidden flex items-center gap-2 overflow-x-auto no-scrollbar"></div>
+            </div>
+
             <!-- แถบสลับมุมมอง & คำแนะนำโหมดแกลเลอรี -->
             <div id="detail-summary-bar" class="flex flex-wrap items-center justify-between gap-2 mb-3 px-1">
                 <div id="detail-result-summary" class="text-xs font-bold text-gray-500 flex flex-wrap items-center gap-2"></div>
@@ -878,9 +884,13 @@
                         <label class="block text-[11px] font-bold text-gray-600 mb-1">วันที่ออกเกียรติบัตร</label>
                         <input type="date" id="bulk-date" class="w-full border border-gray-200 rounded-xl py-1.5 px-2 text-xs bg-white">
                     </div>
-                    <div class="col-span-2">
+                    <div>
+                        <label class="block text-[11px] font-bold text-gray-600 mb-1">หมวดหมู่ / เดือน</label>
+                        <input type="text" id="bulk-grade" placeholder="เช่น ธันวาคม 2569" class="w-full border border-gray-200 rounded-xl py-1.5 px-2.5 text-xs bg-white">
+                    </div>
+                    <div>
                         <label class="block text-[11px] font-bold text-gray-600 mb-1">ตัดข้อความที่ติดมากับชื่อออก</label>
-                        <input type="text" id="bulk-strip-text" placeholder="พิมพ์คำที่ต้องการลบออกจากชื่อ..." class="w-full border border-gray-200 rounded-xl py-1.5 px-2.5 text-xs bg-white">
+                        <input type="text" id="bulk-strip-text" placeholder="พิมพ์คำที่ต้องการลบ..." class="w-full border border-gray-200 rounded-xl py-1.5 px-2.5 text-xs bg-white">
                     </div>
                 </div>
 
@@ -1637,6 +1647,7 @@
         let currentActivitySubfolders = [];
         let currentActivityTotalCerts = 0;
         let currentActivityDuplicateNames = new Set();
+        let currentDetailLevelFilter = 'all';
         let detailVisibleCount = 24;
         let currentPreviewCertId = '';
         let lastMyPortfolioCerts = [];
@@ -1751,6 +1762,29 @@
             const r = String(c.room || '').trim();
             if (g && r) return `${g}/${r}`;
             return g || r || '';
+        }
+
+        // แปลงชื่อเดือนภาษาไทย (เช่น ธันวาคม 2569) เป็นตัวเลขเพื่อเรียงเดือนล่าสุดขึ้นก่อน
+        function parseThaiMonthOrder(label) {
+            const s = String(label || '').trim();
+            if (!s) return null;
+            const mIdx = THAI_MONTHS.findIndex(m => s.includes(m));
+            if (mIdx === -1) return null;
+            const yMatch = s.match(/(25\d{2}|20\d{2})/);
+            const year = yMatch ? parseInt(yMatch[1], 10) : 0;
+            return year * 100 + (mIdx + 1);
+        }
+
+        // ตรวจสอบระดับชั้น ม.ต้น / ม.ปลาย จากชื่อผู้รับหรือระดับชั้น
+        function detectEducationLevel(c) {
+            const text = `${c.recipientName || ''} ${c.grade || ''}`;
+            if (/มัธยมศึกษาตอนต้น|ม\.\s*ต้น|(?:มัธยมศึกษาปีที่|ม\.)\s*[1-3](?!\d)/.test(text)) {
+                return 'junior';
+            }
+            if (/มัธยมศึกษาตอนปลาย|ม\.\s*ปลาย|(?:มัธยมศึกษาปีที่|ม\.)\s*[4-6](?!\d)/.test(text)) {
+                return 'senior';
+            }
+            return '';
         }
 
         function formatThaiDateFromInput(isoDate) {
@@ -2488,6 +2522,7 @@
 
             currentActivityDetail = act;
             detailVisibleCount = 24;
+            currentDetailLevelFilter = 'all';
             if (shouldUpdateUrl) updateActivityUrlParam(act.id);
 
             ['search', 'activities', 'verify'].forEach(t => {
@@ -2575,17 +2610,25 @@
             if (onlyExternal) {
                 currentActivitySubfolders = [];
                 document.getElementById('detail-subfolder-wrap').classList.add('hidden');
+                document.getElementById('detail-quick-filters').classList.add('hidden');
                 window.scrollTo({ top: 0, behavior: 'smooth' });
                 return;
             }
 
-            // สร้างรายการหมวดย่อย / โฟลเดอร์ / ห้องเรียน จาก grade & room
+            // สร้างรายการหมวดย่อย / เดือน / โฟลเดอร์ / ห้องเรียน จาก grade & room
             const subCounts = {};
             actCerts.forEach(c => {
                 const gr = formatGradeRoom(c);
                 if (gr) subCounts[gr] = (subCounts[gr] || 0) + 1;
             });
-            const subfolderNames = Object.keys(subCounts).sort((a, b) => a.localeCompare(b, 'th', { numeric: true }));
+            const rawSubNames = Object.keys(subCounts);
+            const isMonthlyFolders = rawSubNames.length > 0 && rawSubNames.every(name => parseThaiMonthOrder(name) !== null);
+            const subfolderNames = rawSubNames.sort((a, b) => {
+                if (isMonthlyFolders) {
+                    return parseThaiMonthOrder(b) - parseThaiMonthOrder(a);
+                }
+                return a.localeCompare(b, 'th', { numeric: true });
+            });
             currentActivitySubfolders = subfolderNames.map(name => ({ name, count: subCounts[name] }));
 
             const subWrap = document.getElementById('detail-subfolder-wrap');
@@ -2593,12 +2636,15 @@
             if (currentActivitySubfolders.length > 1) {
                 const defaultLabel = isCurrentActivityGalleryOnly
                     ? '-- กรุณาเลือกหมวดหมู่ / กิจกรรมย่อย / ห้องเรียน --'
-                    : `ทุกหมวดหมู่ / ทุกห้อง (${actCerts.length})`;
+                    : `ทุกหมวดหมู่ / ทุกเดือน (${actCerts.length})`;
                 subSelect.innerHTML = `<option value="">${defaultLabel}</option>` +
                     currentActivitySubfolders.map(sf => `<option value="${escapeHtml(sf.name)}">${escapeHtml(sf.name)} (${sf.count} ใบ)</option>`).join('');
-                subSelect.value = '';
-                subWrap.classList.remove('hidden');
+                // หากเป็นกิจกรรมรายเดือนในโหมดรายชื่อ ให้เปิดมาที่เดือนล่าสุดอัตโนมัติ
+                subSelect.value = (!isCurrentActivityGalleryOnly && isMonthlyFolders) ? currentActivitySubfolders[0].name : '';
+                // โหมดรายชื่อจะใช้ปุ่มแท็บแนวนอนสวยๆ แทน Dropdown
+                subWrap.classList.toggle('hidden', !isCurrentActivityGalleryOnly);
             } else {
+                subSelect.innerHTML = `<option value="">ทุกหมวดหมู่ / ทุกห้อง</option>`;
                 subSelect.value = '';
                 subWrap.classList.add('hidden');
             }
@@ -2634,6 +2680,10 @@
         function setDetailViewMode(mode) {
             currentDetailViewMode = mode;
             detailVisibleCount = 24;
+            const subWrap = document.getElementById('detail-subfolder-wrap');
+            if (subWrap && currentActivitySubfolders.length > 1) {
+                subWrap.classList.toggle('hidden', mode !== 'gallery');
+            }
             updateDetailViewToggleUI();
             renderActivityDetailCerts();
         }
@@ -2669,6 +2719,12 @@
             renderActivityDetailCerts();
         }
 
+        function setDetailLevelFilter(level) {
+            currentDetailLevelFilter = level;
+            detailVisibleCount = 24;
+            renderActivityDetailCerts();
+        }
+
         function onDetailTypeChange() {
             detailVisibleCount = 24;
             renderActivityDetailCerts();
@@ -2697,9 +2753,13 @@
             const grid = document.getElementById('detail-certs-grid');
             const summary = document.getElementById('detail-result-summary');
             const loadMoreWrap = document.getElementById('detail-load-more-wrap');
+            const quickWrap = document.getElementById('detail-quick-filters');
+            const subPillsEl = document.getElementById('detail-subfolder-pills');
+            const levelPillsEl = document.getElementById('detail-level-pills');
 
             // โหมดแกลเลอรีที่มีหลายหมวดย่อยและยังไม่ได้เลือกหมวด: แสดงการ์ดเลือกหมวดหมู่ย่อยก่อน
             if (isGallery && currentActivitySubfolders.length > 1 && !subVal) {
+                if (quickWrap) quickWrap.classList.add('hidden');
                 const matchedFolders = q
                     ? currentActivitySubfolders.filter(sf => sf.name.toLowerCase().includes(q))
                     : currentActivitySubfolders;
@@ -2735,7 +2795,7 @@
                 }
             }
 
-            const filtered = publicCertificates.filter(c => {
+            const baseFiltered = publicCertificates.filter(c => {
                 if (String(c.activityId) !== String(act.id)) return false;
                 if (!isCurrentActivityGalleryOnly && !matchesCertTypeFilter(c, typeVal)) return false;
                 const gr = formatGradeRoom(c);
@@ -2744,6 +2804,68 @@
                 const hay = `${c.recipientName || ''} ${c.certNo || ''} ${c.studentId || ''} ${gr} ${c.award || ''}`.toLowerCase();
                 return hay.includes(q);
             });
+
+            // ตรวจสอบว่าชุดนี้มีทั้ง ม.ต้น และ ม.ปลาย หรือไม่ (สำหรับโหมดรายชื่อ)
+            const juniorInBase = baseFiltered.filter(c => detectEducationLevel(c) === 'junior');
+            const seniorInBase = baseFiltered.filter(c => detectEducationLevel(c) === 'senior');
+            const hasBothLevels = !isGallery && juniorInBase.length > 0 && seniorInBase.length > 0;
+
+            // แสดงแถบปุ่มเลือกเดือน/หมวดหมู่ และปุ่มกรอง ม.ต้น / ม.ปลาย
+            const showSubPills = !isGallery && currentActivitySubfolders.length > 0;
+            if (quickWrap && subPillsEl && levelPillsEl) {
+                if (showSubPills) {
+                    subPillsEl.classList.remove('hidden');
+                    const pills = [];
+                    if (currentActivitySubfolders.length > 1) {
+                        const allActive = !subVal;
+                        pills.push(`
+                            <button type="button" onclick="selectDetailSubfolder('')" class="px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-all shrink-0 ${allActive ? 'bg-[#d91b42] text-white shadow-sm' : 'bg-white border border-gray-200 text-gray-600 hover:border-red-200 hover:text-[#d91b42]'}">
+                                ทั้งหมด (${currentActivityTotalCerts})
+                            </button>`);
+                    }
+                    currentActivitySubfolders.forEach(sf => {
+                        const isActive = currentActivitySubfolders.length === 1 || subVal === sf.name;
+                        const safeSf = escapeHtml(sf.name).replace(/'/g, "\\'");
+                        const isMonth = parseThaiMonthOrder(sf.name) !== null;
+                        pills.push(`
+                            <button type="button" onclick="selectDetailSubfolder('${currentActivitySubfolders.length === 1 ? '' : safeSf}')" class="px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap inline-flex items-center gap-1.5 transition-all shrink-0 ${isActive ? 'bg-[#d91b42] text-white shadow-sm' : 'bg-white border border-gray-200 text-gray-700 hover:border-red-200 hover:text-[#d91b42]'}">
+                                <i class="${isMonth ? 'ph-fill ph-calendar-blank' : 'ph-fill ph-folder'} text-sm"></i>
+                                <span>${escapeHtml(sf.name)}</span>
+                                <span class="px-1.5 py-0.5 rounded-full text-[10px] ${isActive ? 'bg-white/20 text-white' : 'bg-gray-100 text-gray-500'}">${sf.count}</span>
+                            </button>`);
+                    });
+                    subPillsEl.innerHTML = pills.join('');
+                } else {
+                    subPillsEl.classList.add('hidden');
+                    subPillsEl.innerHTML = '';
+                }
+
+                if (hasBothLevels) {
+                    levelPillsEl.classList.remove('hidden');
+                    const lvBtn = (val, label, count) => {
+                        const active = currentDetailLevelFilter === val;
+                        return `
+                            <button type="button" onclick="setDetailLevelFilter('${val}')" class="px-3 py-1 rounded-xl text-[11px] font-bold whitespace-nowrap transition-all shrink-0 ${active ? 'bg-gray-900 text-white shadow-sm' : 'bg-white border border-gray-200 text-gray-600 hover:bg-gray-50'}">
+                                ${label} (${count})
+                            </button>`;
+                    };
+                    levelPillsEl.innerHTML =
+                        `<span class="text-[11px] font-bold text-gray-400 shrink-0">ระดับชั้น:</span>` +
+                        lvBtn('all', 'ทั้งหมด', baseFiltered.length) +
+                        lvBtn('junior', 'ม.ต้น', juniorInBase.length) +
+                        lvBtn('senior', 'ม.ปลาย', seniorInBase.length);
+                } else {
+                    levelPillsEl.classList.add('hidden');
+                    levelPillsEl.innerHTML = '';
+                    if (currentDetailLevelFilter !== 'all') currentDetailLevelFilter = 'all';
+                }
+
+                quickWrap.classList.toggle('hidden', !showSubPills && !hasBothLevels);
+            }
+
+            const filtered = hasBothLevels && currentDetailLevelFilter !== 'all'
+                ? baseFiltered.filter(c => detectEducationLevel(c) === currentDetailLevelFilter)
+                : baseFiltered;
 
             if (filtered.length === 0) {
                 summary.innerHTML = 'ไม่พบรายการที่ตรงกัน';
@@ -2811,6 +2933,34 @@
                             </div>
                         </div>`;
                 }).join('');
+            } else if (hasBothLevels && currentDetailLevelFilter === 'all') {
+                // แบ่งโซน ม.ต้น และ ม.ปลาย อัตโนมัติในหน้าเดียว
+                const juniorShown = shown.filter(c => detectEducationLevel(c) === 'junior');
+                const seniorShown = shown.filter(c => detectEducationLevel(c) === 'senior');
+                const otherShown = shown.filter(c => !detectEducationLevel(c));
+
+                const renderSection = (title, iconCls, badgeCls, items) => {
+                    if (items.length === 0) return '';
+                    return `
+                        <div class="space-y-3">
+                            <div class="flex items-center gap-2 px-1">
+                                <span class="w-7 h-7 rounded-xl ${badgeCls} flex items-center justify-center shrink-0">
+                                    <i class="${iconCls} text-sm"></i>
+                                </span>
+                                <h3 class="text-sm font-extrabold text-gray-900">${title}</h3>
+                                <span class="px-2 py-0.5 rounded-full bg-gray-100 text-gray-600 text-[11px] font-bold">${items.length} รายการ</span>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                ${items.map(c => buildCertCardHTML(c, act, false)).join('')}
+                            </div>
+                        </div>`;
+                };
+
+                grid.className = 'space-y-6';
+                grid.innerHTML =
+                    renderSection('ระดับชั้นมัธยมศึกษาตอนต้น (ม.1 – ม.3)', 'ph-fill ph-student', 'bg-blue-50 text-blue-600', juniorShown) +
+                    renderSection('ระดับชั้นมัธยมศึกษาตอนปลาย (ม.4 – ม.6)', 'ph-fill ph-graduation-cap', 'bg-red-50 text-[#d91b42]', seniorShown) +
+                    renderSection('รายการอื่นๆ', 'ph-fill ph-certificate', 'bg-gray-100 text-gray-600', otherShown);
             } else {
                 grid.className = 'grid grid-cols-1 sm:grid-cols-2 gap-4';
                 grid.innerHTML = shown.map(c => buildCertCardHTML(c, act, false)).join('');
@@ -3786,6 +3936,7 @@
             const awardSel = document.getElementById('bulk-award').value;
             const awardVal = awardSel === '__custom__' ? document.getElementById('bulk-award-custom').value.trim() : awardSel;
             const dateVal = formatThaiDateFromInput(document.getElementById('bulk-date').value);
+            const gradeVal = document.getElementById('bulk-grade').value.trim();
             const stripText = document.getElementById('bulk-strip-text').value;
             const stripBeforeDash = document.getElementById('bulk-strip-before-dash').checked;
             const clearCertNo = document.getElementById('bulk-clear-certno').checked;
@@ -3809,6 +3960,7 @@
                 if (statusVal !== '__keep__') payload.status = statusVal;
                 if (awardVal !== '__keep__') payload.award = awardVal;
                 if (dateVal) payload.issueDate = dateVal;
+                if (gradeVal) payload.grade = gradeVal;
 
                 let nextName = String(orig.recipientName || '');
                 let nameChanged = false;
