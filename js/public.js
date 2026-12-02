@@ -74,7 +74,6 @@ function applyPublicPayload(res, handleUrlParams = false) {
 async function loadPublicData(skipCache = false) {
     let renderedFromCache = false;
 
-    // 1. แสดงข้อมูลจาก Cache ทันที (ถ้ามี) เพื่อให้เว็บเปิดปุ๊บพร้อมใช้ปั๊บ
     if (!skipCache) {
         try {
             const raw = localStorage.getItem(PUBLIC_CACHE_KEY);
@@ -88,7 +87,6 @@ async function loadPublicData(skipCache = false) {
         } catch (e) {}
     }
 
-    // 2. ดึงข้อมูลล่าสุดจากเซิร์ฟเวอร์มาอัปเดตเบื้องหลัง
     try {
         const visitedKey = 'kmsc_visited_session';
         const shouldCount = sessionStorage.getItem(visitedKey) ? '0' : '1';
@@ -167,7 +165,7 @@ function buildCertCardHTML(c, act, showActivityName = true, options = {}) {
     const hasCertNo = Boolean(String(c.certNo || '').trim());
     const isClass = String(c.certType || '').trim() === 'ห้องเรียน';
     const displayName = isRandomFileName(c.recipientName) ? (gradeRoom || 'เกียรติบัตร') : c.recipientName;
-    const displayDate = formatThaiDateDisplay(c.issueDate);
+    const displayDate = formatThaiDateDisplay(c.issueDate || (act && act.defaultIssueDate) || '');
     const isSaved = typeof isCertSavedByUser === 'function' ? isCertSavedByUser(c.id) : false;
     const safeCertNo = escapeHtml(c.certNo || '').replace(/'/g, "\\'");
     const previewSrc = options.previewSource || 'public';
