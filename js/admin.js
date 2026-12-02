@@ -115,7 +115,7 @@ window.mountAdminUI = function mountAdminUI() {
         <!-- ADMIN TAB 2: ACTIVITIES -->
         <section id="admin-sec-activities" class="hidden space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-3">
-                <p class="text-xs text-gray-500">ปักหมุดหรือกดลูกศรขึ้น/ลงเพื่อจัดลำดับการแสดงผลในหน้าแรก</p>
+                <p class="text-xs text-gray-500">ปักหมุดหรือกดลูกศรขึ้น/ลงเพื่อจัดลำดับการแสดงผลในหน้าแรก (ตั้งค่าวันที่เริ่มต้นในแต่ละกิจกรรมได้)</p>
                 <button type="button" onclick="openActivityModal()" class="px-4 py-2.5 rounded-xl bg-[#d91b42] hover:bg-[#b51435] text-white text-xs font-bold flex items-center gap-1.5 shadow-sm">
                     <i class="ph-bold ph-plus"></i> เพิ่มกิจกรรมใหม่
                 </button>
@@ -139,7 +139,7 @@ window.mountAdminUI = function mountAdminUI() {
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                         <label class="block text-xs font-bold text-gray-600 mb-1">เลือกกิจกรรม *</label>
-                        <select id="import-activity-id" required class="w-full border border-gray-200 rounded-xl py-2.5 px-3 text-sm bg-gray-50 focus:bg-white focus:outline-none focus:border-[#d91b42]"></select>
+                        <select id="import-activity-id" required onchange="updateDefaultDateHint('import')" class="w-full border border-gray-200 rounded-xl py-2.5 px-3 text-sm bg-gray-50 focus:bg-white focus:outline-none focus:border-[#d91b42]"></select>
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-gray-600 mb-1">ลิงก์โฟลเดอร์ Google Drive *</label>
@@ -157,8 +157,9 @@ window.mountAdminUI = function mountAdminUI() {
                         <input type="text" id="import-award" placeholder="เช่น เข้าร่วมกิจกรรม" class="w-full border border-gray-200 rounded-xl py-2.5 px-3 text-sm bg-gray-50 focus:bg-white">
                     </div>
                     <div>
-                        <label class="block text-xs font-bold text-gray-600 mb-1">วันที่ออกเกียรติบัตร (ไม่บังคับ)</label>
+                        <label class="block text-xs font-bold text-gray-600 mb-1">วันที่ออกเกียรติบัตรเฉพาะชุดนี้ (เว้นว่าง = ใช้ของกิจกรรม)</label>
                         <input type="date" id="import-issue-date" class="w-full border border-gray-200 rounded-xl py-2.5 px-3 text-sm bg-gray-50 focus:bg-white">
+                        <p id="import-default-date-hint" class="hidden text-[11px] text-emerald-700 font-bold mt-1"></p>
                     </div>
                     <div class="flex items-end pb-2">
                         <label class="inline-flex items-center gap-2 text-xs font-bold text-gray-700 cursor-pointer">
@@ -188,7 +189,7 @@ window.mountAdminUI = function mountAdminUI() {
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <div>
                         <label class="block text-xs font-bold text-gray-600 mb-1">เลือกกิจกรรม *</label>
-                        <select id="upload-activity-id" required class="w-full border border-gray-200 rounded-xl py-2.5 px-3 text-sm bg-gray-50 focus:bg-white"></select>
+                        <select id="upload-activity-id" required onchange="updateDefaultDateHint('upload')" class="w-full border border-gray-200 rounded-xl py-2.5 px-3 text-sm bg-gray-50 focus:bg-white"></select>
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-gray-600 mb-1">ประเภทผู้รับ</label>
@@ -198,8 +199,9 @@ window.mountAdminUI = function mountAdminUI() {
                         </select>
                     </div>
                     <div>
-                        <label class="block text-xs font-bold text-gray-600 mb-1">วันที่ออกเกียรติบัตร</label>
+                        <label class="block text-xs font-bold text-gray-600 mb-1">วันที่ออกเฉพาะชุดนี้ (เว้นว่าง = ใช้ของกิจกรรม)</label>
                         <input type="date" id="upload-issue-date" class="w-full border border-gray-200 rounded-xl py-2.5 px-3 text-sm bg-gray-50 focus:bg-white">
+                        <p id="upload-default-date-hint" class="hidden text-[11px] text-emerald-700 font-bold mt-1"></p>
                     </div>
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -234,12 +236,17 @@ window.mountAdminUI = function mountAdminUI() {
         <section id="admin-sec-certs" class="hidden space-y-4">
             <div class="bg-white rounded-2xl border border-gray-100 p-4 shadow-sm space-y-3">
                 <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
-                    <div class="sm:col-span-5">
-                        <select id="admin-certs-act-filter" onchange="renderAdminCerts()" class="w-full bg-gray-50 border border-gray-200 rounded-xl py-2.5 px-3 text-xs sm:text-sm font-bold text-gray-700 focus:outline-none focus:border-[#d91b42]"></select>
+                    <div class="sm:col-span-4">
+                        <select id="admin-certs-act-filter" onchange="onAdminCertsActFilterChange()" class="w-full bg-gray-50 border border-gray-200 rounded-xl py-2.5 px-3 text-xs sm:text-sm font-bold text-gray-700 focus:outline-none focus:border-[#d91b42]"></select>
                     </div>
-                    <div class="sm:col-span-5 relative">
+                    <div class="sm:col-span-3">
+                        <select id="admin-certs-sub-filter" onchange="renderAdminCerts()" class="w-full bg-gray-50 border border-gray-200 rounded-xl py-2.5 px-3 text-xs sm:text-sm font-bold text-gray-700 focus:outline-none focus:border-[#d91b42]">
+                            <option value="">ทุกหมวดหมู่ / เดือน</option>
+                        </select>
+                    </div>
+                    <div class="sm:col-span-3 relative">
                         <i class="ph ph-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"></i>
-                        <input type="text" id="admin-certs-search" oninput="renderAdminCerts()" placeholder="ค้นหาชื่อ, เลขที่ KM, รางวัล, หมวดหมู่..." class="w-full bg-gray-50 border border-gray-200 rounded-xl py-2.5 pl-9 pr-3 text-xs sm:text-sm focus:outline-none focus:border-[#d91b42] focus:bg-white">
+                        <input type="text" id="admin-certs-search" oninput="renderAdminCerts()" placeholder="ค้นหาชื่อ, เลขที่ KM, รางวัล..." class="w-full bg-gray-50 border border-gray-200 rounded-xl py-2.5 pl-9 pr-3 text-xs sm:text-sm focus:outline-none focus:border-[#d91b42] focus:bg-white">
                     </div>
                     <div class="sm:col-span-2 flex items-center justify-end">
                         <button type="button" onclick="openAiKeyModalFromAdmin()" id="btn-ai-key-status" class="w-full py-2.5 px-3 rounded-xl bg-purple-50 hover:bg-purple-100 text-purple-700 text-xs font-bold flex items-center justify-center gap-1.5 transition-colors">
@@ -276,7 +283,7 @@ window.mountAdminUI = function mountAdminUI() {
                     <div class="grid grid-cols-2 sm:grid-cols-6 gap-2 pt-2 border-t border-red-200/60">
                         <input type="text" id="bulk-award" placeholder="เปลี่ยนรางวัล..." class="bg-white border border-gray-200 rounded-xl py-1.5 px-2.5 text-xs">
                         <input type="text" id="bulk-grade" placeholder="หมวดหมู่ / เดือน..." class="bg-white border border-gray-200 rounded-xl py-1.5 px-2.5 text-xs">
-                        <input type="date" id="bulk-date" class="bg-white border border-gray-200 rounded-xl py-1.5 px-2 text-xs">
+                        <input type="date" id="bulk-date" class="bg-white border border-gray-200 rounded-xl py-1.5 px-2 text-xs" title="ตั้งวันที่ออกเกียรติบัตรใหม่">
                         <select id="bulk-type" class="bg-white border border-gray-200 rounded-xl py-1.5 px-2 text-xs">
                             <option value="">ประเภท (ไม่เปลี่ยน)</option>
                             <option value="รายบุคคล">รายบุคคล</option>
@@ -294,7 +301,10 @@ window.mountAdminUI = function mountAdminUI() {
 
                     <div class="flex flex-wrap items-center gap-3 text-[11px] text-gray-700">
                         <label class="inline-flex items-center gap-1.5 cursor-pointer font-bold">
-                            <input type="checkbox" id="bulk-clear-certno" class="accent-[#d91b42]"> ล้างเลขที่ KM ของรายการที่เลือก
+                            <input type="checkbox" id="bulk-clear-date" class="accent-[#d91b42]"> ล้างวันที่รายใบ (ให้ใช้วันที่ของกิจกรรมแทน)
+                        </label>
+                        <label class="inline-flex items-center gap-1.5 cursor-pointer font-bold">
+                            <input type="checkbox" id="bulk-clear-certno" class="accent-[#d91b42]"> ล้างเลขที่ KM
                         </label>
                         <label class="inline-flex items-center gap-1.5 cursor-pointer font-bold text-purple-800">
                             <input type="checkbox" id="ai-include-certno" checked class="accent-purple-600"> ให้ AI อ่านเลขที่ด้วย
@@ -306,11 +316,14 @@ window.mountAdminUI = function mountAdminUI() {
                 </div>
             </div>
 
-            <div class="flex items-center justify-between px-1">
-                <label class="inline-flex items-center gap-2 text-xs font-bold text-gray-700 cursor-pointer">
-                    <input type="checkbox" id="admin-select-all-certs" onchange="toggleSelectAllCerts(this.checked)" class="w-4 h-4 accent-[#d91b42] rounded">
-                    เลือกทั้งหมดในหน้านี้
-                </label>
+            <div class="flex flex-wrap items-center justify-between gap-2 px-1">
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <label class="inline-flex items-center gap-2 text-xs font-bold text-gray-700 cursor-pointer">
+                        <input type="checkbox" id="admin-select-all-certs" onchange="toggleSelectAllCerts(this.checked)" class="w-4 h-4 accent-[#d91b42] rounded">
+                        เลือกทั้งหมดในหน้านี้
+                    </label>
+                    <button type="button" id="btn-select-all-filtered" onclick="selectAllFilteredCerts()" class="hidden px-2.5 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-[#d91b42] text-[11px] font-bold transition-colors"></button>
+                </div>
                 <span id="admin-certs-summary" class="text-xs font-bold text-gray-500"></span>
             </div>
 
@@ -359,6 +372,14 @@ window.mountAdminUI = function mountAdminUI() {
                             <option value="gallery">แกลเลอรีอย่างเดียว (ไฟล์ไม่มีชื่อคน)</option>
                         </select>
                     </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-gray-600 mb-1">วันที่ออกเกียรติบัตรเริ่มต้น (ตั้งค่าครั้งเดียวใช้ได้ทั้งกิจกรรม)</label>
+                    <div class="flex items-center gap-2">
+                        <input type="text" id="act-default-date" placeholder="เช่น 2 ธันวาคม 2569" class="flex-1 border border-gray-200 rounded-xl py-2 px-3 text-sm bg-gray-50 focus:bg-white focus:outline-none focus:border-[#d91b42]">
+                        <input type="date" id="act-default-date-picker" onchange="onActDefaultDatePick(this.value)" class="w-36 border border-gray-200 rounded-xl py-2 px-2 text-xs bg-gray-50 focus:bg-white" title="จิ้มเลือกวันที่จากปฏิทิน">
+                    </div>
+                    <p class="text-[11px] text-gray-400 mt-1">เกียรติบัตรทุกใบในกิจกรรมนี้ที่ไม่ได้ตั้งวันที่แยกรายใบ จะแสดงวันที่นี้โดยอัตโนมัติ</p>
                 </div>
                 <div>
                     <label class="block text-xs font-bold text-gray-600 mb-1">รายละเอียดสั้นๆ (ไม่บังคับ)</label>
@@ -449,8 +470,8 @@ window.mountAdminUI = function mountAdminUI() {
                         <input type="text" id="edit-cert-award" class="w-full border border-gray-200 rounded-xl py-2 px-3 text-xs bg-gray-50 focus:bg-white">
                     </div>
                     <div>
-                        <label class="block text-xs font-bold text-gray-600 mb-1">วันที่ออกเกียรติบัตร</label>
-                        <input type="text" id="edit-cert-date" placeholder="เช่น 3 ธันวาคม 2569" class="w-full border border-gray-200 rounded-xl py-2 px-3 text-xs bg-gray-50 focus:bg-white">
+                        <label class="block text-xs font-bold text-gray-600 mb-1">วันที่ออก (เว้นว่าง = ใช้ของกิจกรรม)</label>
+                        <input type="text" id="edit-cert-date" placeholder="เช่น 2 ธันวาคม 2569" class="w-full border border-gray-200 rounded-xl py-2 px-3 text-xs bg-gray-50 focus:bg-white">
                     </div>
                 </div>
                 <div class="flex justify-end gap-2 pt-2">
@@ -483,7 +504,10 @@ function switchAdminTab(tab) {
     });
 
     if (tab === 'activities') renderAdminActivities();
-    else if (tab === 'certs') renderAdminCerts();
+    else if (tab === 'certs') {
+        populateAdminSubfolderFilter();
+        renderAdminCerts();
+    }
 }
 
 async function loadAdminData() {
@@ -505,8 +529,11 @@ async function loadAdminData() {
         loadGoogleSettingsForm();
         populateOrganizerDatalist();
         populateAdminActivitySelects();
+        populateAdminSubfolderFilter();
         renderAdminActivities();
         renderAdminCerts();
+        updateDefaultDateHint('import');
+        updateDefaultDateHint('upload');
         if (typeof updateAiKeyStatusUI === 'function') updateAiKeyStatusUI();
     } catch (err) {
         showToast(err.message || 'ไม่สามารถโหลดข้อมูลหลังบ้านได้', 'error');
@@ -548,6 +575,58 @@ function populateAdminActivitySelects() {
         filterSel.innerHTML = `<option value="">ทุกกิจกรรม (${adminCertificates.length} ใบ)</option>` + opts;
         if (prev) filterSel.value = prev;
     }
+}
+
+function populateAdminSubfolderFilter() {
+    const subSel = document.getElementById('admin-certs-sub-filter');
+    const actSel = document.getElementById('admin-certs-act-filter');
+    if (!subSel) return;
+
+    const actId = actSel ? actSel.value : '';
+    const prev = subSel.value;
+    const counts = {};
+    adminCertificates.forEach(c => {
+        if (actId && String(c.activityId) !== String(actId)) return;
+        const gr = formatGradeRoom(c);
+        if (gr) counts[gr] = (counts[gr] || 0) + 1;
+    });
+
+    const keys = Object.keys(counts).sort((a, b) => {
+        const ma = parseThaiMonthOrder(a);
+        const mb = parseThaiMonthOrder(b);
+        if (ma !== null && mb !== null) return mb - ma;
+        return a.localeCompare(b, 'th', { numeric: true });
+    });
+
+    subSel.innerHTML = `<option value="">ทุกหมวดหมู่ / เดือน</option>` +
+        keys.map(k => `<option value="${escapeHtml(k)}">${escapeHtml(k)} (${counts[k]})</option>`).join('');
+    if (keys.includes(prev)) subSel.value = prev;
+}
+
+function onAdminCertsActFilterChange() {
+    populateAdminSubfolderFilter();
+    renderAdminCerts();
+}
+
+function updateDefaultDateHint(prefix) {
+    const actSel = document.getElementById(`${prefix}-activity-id`);
+    const hintEl = document.getElementById(`${prefix}-default-date-hint`);
+    if (!actSel || !hintEl) return;
+    const act = adminActivities.find(a => String(a.id) === String(actSel.value));
+    const defDate = act ? formatThaiDateDisplay(act.defaultIssueDate) : '';
+    if (defDate) {
+        hintEl.textContent = `วันออกเกียรติบัตรของกิจกรรมนี้: ${defDate} (เว้นว่างไว้เพื่อใช้ค่านี้ได้เลย)`;
+        hintEl.classList.remove('hidden');
+    } else {
+        hintEl.textContent = '';
+        hintEl.classList.add('hidden');
+    }
+}
+
+function onActDefaultDatePick(isoVal) {
+    if (!isoVal) return;
+    const inp = document.getElementById('act-default-date');
+    if (inp) inp.value = formatThaiDateFromInput(isoVal);
 }
 
 // ================= CONTACT & GOOGLE SETTINGS =================
@@ -633,6 +712,7 @@ function renderAdminActivities() {
         const safeId = escapeHtml(a.id).replace(/'/g, "\\'");
         const count = countMap[a.id] || 0;
         const isPub = String(a.status) === 'published';
+        const defDate = formatThaiDateDisplay(a.defaultIssueDate);
         return `
             <div class="bg-white rounded-2xl border ${a.isPinned ? 'border-amber-200 bg-amber-50/20' : 'border-gray-100'} p-3.5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div class="min-w-0 flex-1">
@@ -640,6 +720,7 @@ function renderAdminActivities() {
                         <span class="px-2 py-0.5 rounded-full ${isPub ? 'bg-emerald-50 text-emerald-700' : 'bg-gray-100 text-gray-500'} text-[10px] font-bold">${isPub ? 'เผยแพร่' : 'ซ่อน'}</span>
                         <span class="px-2 py-0.5 rounded-full bg-red-50 text-[#d91b42] text-[10px] font-bold">ปี ${escapeHtml(a.year)}</span>
                         <span class="px-2 py-0.5 rounded-full bg-gray-100 text-gray-600 text-[10px] font-bold">${count} ใบ</span>
+                        ${defDate ? `<span class="px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 text-[10px] font-bold inline-flex items-center gap-1"><i class="ph ph-calendar"></i> ${escapeHtml(defDate)}</span>` : ''}
                         ${a.isPinned ? `<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold">ปักหมุด</span>` : ''}
                     </div>
                     <p class="text-sm font-extrabold text-gray-900 truncate">${escapeHtml(a.name)}</p>
@@ -722,6 +803,9 @@ function openActivityModal(actId = '') {
     document.getElementById('act-status').value = act ? (act.status || 'published') : 'published';
     document.getElementById('act-organizer').value = act ? (act.organizer || '') : '';
     document.getElementById('act-display-mode').value = act ? (act.displayMode || 'list') : 'list';
+    document.getElementById('act-default-date').value = act ? (formatThaiDateDisplay(act.defaultIssueDate) || '') : '';
+    const datePicker = document.getElementById('act-default-date-picker');
+    if (datePicker) datePicker.value = '';
     document.getElementById('act-desc').value = act ? (act.desc || '') : '';
     document.getElementById('act-cover-url').value = act ? (act.coverUrl || '') : '';
 
@@ -779,6 +863,7 @@ async function handleSaveActivity(e) {
         status: document.getElementById('act-status').value,
         organizer: document.getElementById('act-organizer').value.trim(),
         displayMode: document.getElementById('act-display-mode').value,
+        defaultIssueDate: document.getElementById('act-default-date').value.trim(),
         desc: document.getElementById('act-desc').value.trim(),
         coverUrl: document.getElementById('act-cover-url').value.trim(),
         externalUrl
@@ -954,9 +1039,11 @@ async function handleUploadQueueSubmit(e) {
 function renderAdminCerts() {
     const list = document.getElementById('admin-certs-list');
     const summary = document.getElementById('admin-certs-summary');
+    const btnSelectFiltered = document.getElementById('btn-select-all-filtered');
     if (!list) return;
 
     const actFilter = document.getElementById('admin-certs-act-filter').value;
+    const subFilter = document.getElementById('admin-certs-sub-filter') ? document.getElementById('admin-certs-sub-filter').value : '';
     const q = String(document.getElementById('admin-certs-search').value || '').trim().toLowerCase();
 
     const actMap = {};
@@ -964,16 +1051,27 @@ function renderAdminCerts() {
 
     const filtered = adminCertificates.filter(c => {
         if (actFilter && String(c.activityId) !== String(actFilter)) return false;
+        const gr = formatGradeRoom(c);
+        if (subFilter && gr !== subFilter) return false;
         if (!q) return true;
         const a = actMap[c.activityId];
-        const hay = `${c.recipientName || ''} ${c.certNo || ''} km ${c.certNo || ''} ${c.award || ''} ${formatGradeRoom(c)} ${(a && a.name) || ''}`.toLowerCase();
+        const hay = `${c.recipientName || ''} ${c.certNo || ''} km ${c.certNo || ''} ${c.award || ''} ${gr} ${(a && a.name) || ''}`.toLowerCase();
         return hay.includes(q);
     });
 
     lastRenderedAdminCerts = filtered;
     const shown = filtered.slice(0, 120);
     if (summary) {
-        summary.textContent = `แสดง ${shown.length} จาก ${filtered.length} รายการ`;
+        summary.textContent = `แสดง ${shown.length.toLocaleString('th-TH')} จาก ${filtered.length.toLocaleString('th-TH')} รายการ`;
+    }
+
+    if (btnSelectFiltered) {
+        if (filtered.length > shown.length) {
+            btnSelectFiltered.textContent = `เลือกทั้งหมดที่กรองได้ (${filtered.length.toLocaleString('th-TH')} รายการ)`;
+            btnSelectFiltered.classList.remove('hidden');
+        } else {
+            btnSelectFiltered.classList.add('hidden');
+        }
     }
 
     const selAll = document.getElementById('admin-select-all-certs');
@@ -992,6 +1090,12 @@ function renderAdminCerts() {
         const act = actMap[c.activityId];
         const checked = selectedCertIds.has(String(c.id));
         const gr = formatGradeRoom(c);
+        const ownDate = formatThaiDateDisplay(c.issueDate);
+        const actDefDate = act ? formatThaiDateDisplay(act.defaultIssueDate) : '';
+        const dateBadge = ownDate
+            ? `<span class="text-[10px] text-gray-500 inline-flex items-center gap-0.5"><i class="ph ph-calendar"></i> ${escapeHtml(ownDate)}</span>`
+            : (actDefDate ? `<span class="text-[10px] text-blue-600 inline-flex items-center gap-0.5"><i class="ph ph-calendar"></i> ${escapeHtml(actDefDate)} (ตามกิจกรรม)</span>` : '');
+
         return `
             <div class="bg-white rounded-2xl border ${checked ? 'border-[#d91b42] bg-red-50/20' : 'border-gray-100'} p-3 shadow-sm flex items-center justify-between gap-3">
                 <div class="flex items-start gap-2.5 min-w-0 flex-1">
@@ -1002,6 +1106,7 @@ function renderAdminCerts() {
                             ${gr ? `<span class="px-2 py-0.5 rounded-full bg-gray-100 text-gray-600 text-[10px] font-bold">${escapeHtml(gr)}</span>` : ''}
                             ${c.award ? `<span class="text-[10px] font-bold text-amber-700">${escapeHtml(c.award)}</span>` : ''}
                             <span class="px-2 py-0.5 rounded-full ${c.status === 'published' ? 'bg-emerald-50 text-emerald-700' : 'bg-gray-100 text-gray-500'} text-[10px] font-bold">${escapeHtml(c.status)}</span>
+                            ${dateBadge}
                         </div>
                         <p class="text-xs sm:text-sm font-extrabold text-gray-900 truncate">${escapeHtml(c.recipientName || '-')}</p>
                         <p class="text-[11px] text-gray-400 truncate">${escapeHtml((act && act.name) || '-')}</p>
@@ -1033,6 +1138,12 @@ function toggleSelectAllCerts(isChecked) {
     renderAdminCerts();
 }
 
+function selectAllFilteredCerts() {
+    lastRenderedAdminCerts.forEach(c => selectedCertIds.add(String(c.id)));
+    renderAdminCerts();
+    showToast(`เลือกทั้งหมด ${lastRenderedAdminCerts.length.toLocaleString('th-TH')} รายการแล้ว`, 'info');
+}
+
 function clearSelectedCerts() {
     selectedCertIds.clear();
     renderAdminCerts();
@@ -1043,7 +1154,7 @@ function updateBulkBarUI() {
     const countEl = document.getElementById('bulk-selected-count');
     if (!bar) return;
     bar.classList.toggle('hidden', selectedCertIds.size === 0);
-    if (countEl) countEl.textContent = selectedCertIds.size;
+    if (countEl) countEl.textContent = selectedCertIds.size.toLocaleString('th-TH');
 }
 
 async function handleBulkUpdateCerts() {
@@ -1054,12 +1165,14 @@ async function handleBulkUpdateCerts() {
     const certType = document.getElementById('bulk-type').value;
     const status = document.getElementById('bulk-status').value;
     const clearCertNo = document.getElementById('bulk-clear-certno').checked;
+    const clearIssueDate = document.getElementById('bulk-clear-date').checked;
 
     const items = Array.from(selectedCertIds).map(id => {
         const patch = { id };
         if (award) patch.award = award;
         if (grade) patch.grade = grade;
-        if (dateRaw) patch.issueDate = formatThaiDateFromInput(dateRaw);
+        if (clearIssueDate) patch.clearIssueDate = true;
+        else if (dateRaw) patch.issueDate = formatThaiDateFromInput(dateRaw);
         if (certType) patch.certType = certType;
         if (status) patch.status = status;
         if (clearCertNo) patch.clearCertNo = true;
@@ -1078,6 +1191,7 @@ async function handleBulkUpdateCerts() {
         document.getElementById('bulk-type').value = '';
         document.getElementById('bulk-status').value = '';
         document.getElementById('bulk-clear-certno').checked = false;
+        document.getElementById('bulk-clear-date').checked = false;
         selectedCertIds.clear();
         loadAdminData();
     } catch (err) {
