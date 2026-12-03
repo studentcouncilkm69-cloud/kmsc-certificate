@@ -6,6 +6,7 @@
 
 let _adminUiMounted = false;
 let pendingActCoverData = null;
+let adminEmailItems = [];
 
 // ================= MOUNT ADMIN HTML ON DEMAND =================
 
@@ -93,7 +94,7 @@ window.mountAdminUI = function mountAdminUI() {
                 </form>
 
                 <!-- Google Sign-In & Admin Emails Settings -->
-                <form onsubmit="handleSaveGoogleSettings(event)" class="bg-white rounded-2xl border border-gray-100 p-5 shadow-sm space-y-3">
+                <form onsubmit="handleSaveGoogleSettings(event)" class="bg-white rounded-2xl border border-gray-100 p-5 shadow-sm space-y-3.5">
                     <h3 class="text-sm font-extrabold text-gray-900 flex items-center gap-1.5">
                         <i class="ph-fill ph-google-logo text-[#d91b42] text-lg"></i> ตั้งค่าเข้าสู่ระบบด้วย Google & อีเมลแอดมิน
                     </h3>
@@ -102,11 +103,29 @@ window.mountAdminUI = function mountAdminUI() {
                         <input type="text" id="setting-google-client-id" placeholder="xxxx.apps.googleusercontent.com" class="font-mono w-full border border-gray-200 rounded-xl py-2 px-3 text-xs bg-gray-50 focus:bg-white focus:outline-none focus:border-[#d91b42]">
                     </div>
                     <div>
-                        <label class="block text-xs font-bold text-gray-600 mb-1">อีเมลแอดมิน (คั่นด้วยเครื่องหมายจุลภาค ,)</label>
-                        <textarea id="setting-admin-emails" rows="2" placeholder="admin1@gmail.com, admin2@gmail.com" class="w-full border border-gray-200 rounded-xl py-2 px-3 text-xs bg-gray-50 focus:bg-white focus:outline-none focus:border-[#d91b42]"></textarea>
+                        <div class="flex items-center justify-between mb-1.5">
+                            <label class="block text-xs font-bold text-gray-600">รายชื่ออีเมลแอดมิน</label>
+                            <span id="admin-emails-count" class="text-[11px] font-bold text-gray-400">0 อีเมล</span>
+                        </div>
+
+                        <!-- ช่องพิมพ์เพิ่มอีเมลทีละคน -->
+                        <div class="flex items-center gap-2 mb-2.5">
+                            <div class="relative flex-1">
+                                <i class="ph ph-envelope-simple absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm pointer-events-none"></i>
+                                <input type="email" id="new-admin-email-input" onkeydown="onNewAdminEmailKeydown(event)" placeholder="พิมพ์อีเมลแล้วกด + เพิ่ม..." class="w-full border border-gray-200 rounded-xl py-2 pl-9 pr-3 text-xs bg-gray-50 focus:bg-white focus:outline-none focus:border-[#d91b42]">
+                            </div>
+                            <button type="button" onclick="addAdminEmailItem()" class="px-3.5 py-2 rounded-xl bg-gray-900 hover:bg-black text-white text-xs font-bold flex items-center gap-1 shrink-0 transition-colors">
+                                <i class="ph-bold ph-plus"></i> เพิ่มอีเมล
+                            </button>
+                        </div>
+
+                        <!-- รายการอีเมลที่เพิ่มไว้ -->
+                        <div id="admin-emails-list" class="space-y-1.5 max-h-44 overflow-y-auto pr-0.5"></div>
                     </div>
-                    <div class="flex justify-end">
-                        <button type="submit" id="btn-save-google" class="px-4 py-2 rounded-xl bg-[#d91b42] hover:bg-[#b51435] text-white text-xs font-bold">บันทึกการตั้งค่า Google</button>
+                    <div class="flex justify-end pt-1">
+                        <button type="submit" id="btn-save-google" class="px-4 py-2 rounded-xl bg-[#d91b42] hover:bg-[#b51435] text-white text-xs font-bold flex items-center gap-1.5 shadow-sm">
+                            <i class="ph-bold ph-floppy-disk"></i> บันทึกการตั้งค่า Google
+                        </button>
                     </div>
                 </form>
             </div>
@@ -663,13 +682,92 @@ async function handleSaveContactSettings(e) {
 }
 
 function loadGoogleSettingsForm() {
-    const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v || ''; };
-    setVal('setting-google-client-id', googleSettings.clientId);
-    setVal('setting-admin-emails', googleSettings.adminEmails);
+    const clientEl = document.getElementById('setting-google-client-id');
+    if (clientEl) clientEl.value = googleSettings.clientId || '';
+
+    adminEmailItems = String(googleSettings.adminEmails || '')
+        .split(/[\n,;]+/)
+        .map(s => s.trim().toLowerCase())
+        .filter(Boolean);
+    adminEmailItems = Array.from(new Set(adminEmailItems));
+    renderAdminEmailList();
+}
+
+function renderAdminEmailList() {
+    const listEl = document.getElementById('admin-emails-list');
+    const countEl = document.getElementById('admin-emails-count');
+    if (!listEl) return;
+
+    if (countEl) countEl.textContent = `${adminEmailItems.length} อีเมล`;
+
+    if (adminEmailItems.length === 0) {
+        listEl.innerHTML = `<div class="bg-gray-50 border border-dashed border-gray-200 rounded-xl py-3 px-3 text-center text-[11px] text-gray-400">ยังไม่มีอีเมลแอดมิน พิมพ์อีเมลด้านบนแล้วกด "+ เพิ่มอีเมล"</div>`;
+        return;
+    }
+
+    const myEmail = String((currentUser && currentUser.email) || '').trim().toLowerCase();
+    listEl.innerHTML = adminEmailItems.map((email, idx) => {
+        const isMe = myEmail && email === myEmail;
+        return `
+            <div class="flex items-center justify-between gap-2 bg-gray-50 border border-gray-200/80 rounded-xl px-3 py-2">
+                <div class="flex items-center gap-2 min-w-0">
+                    <i class="ph-fill ph-shield-check text-[#d91b42] text-sm shrink-0"></i>
+                    <span class="text-xs font-semibold text-gray-800 truncate">${escapeHtml(email)}</span>
+                    ${isMe ? `<span class="px-1.5 py-0.5 rounded-full bg-red-50 text-[#d91b42] text-[10px] font-bold shrink-0">คุณ</span>` : ''}
+                </div>
+                <button type="button" onclick="removeAdminEmailItem(${idx})" title="ลบอีเมลนี้" class="w-6 h-6 rounded-lg bg-white hover:bg-red-50 border border-gray-200 hover:border-red-200 text-gray-400 hover:text-red-600 flex items-center justify-center shrink-0 transition-colors">
+                    <i class="ph-bold ph-x text-xs"></i>
+                </button>
+            </div>`;
+    }).join('');
+}
+
+function onNewAdminEmailKeydown(e) {
+    if (e.key === 'Enter') {
+        e.preventDefault();
+        addAdminEmailItem();
+    }
+}
+
+function addAdminEmailItem() {
+    const inp = document.getElementById('new-admin-email-input');
+    if (!inp) return;
+    const raw = String(inp.value || '').trim().toLowerCase();
+    if (!raw) return;
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(raw)) {
+        showToast('รูปแบบอีเมลไม่ถูกต้อง กรุณาตรวจสอบอีกครั้ง', 'error');
+        return;
+    }
+    if (adminEmailItems.includes(raw)) {
+        showToast('อีเมลนี้อยู่ในรายชื่ออยู่แล้ว', 'info');
+        inp.value = '';
+        return;
+    }
+
+    adminEmailItems.push(raw);
+    inp.value = '';
+    renderAdminEmailList();
+}
+
+function removeAdminEmailItem(idx) {
+    if (idx < 0 || idx >= adminEmailItems.length) return;
+    adminEmailItems.splice(idx, 1);
+    renderAdminEmailList();
 }
 
 async function handleSaveGoogleSettings(e) {
     e.preventDefault();
+    const pendingInp = document.getElementById('new-admin-email-input');
+    if (pendingInp && pendingInp.value.trim()) {
+        const pendingEmail = pendingInp.value.trim().toLowerCase();
+        if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(pendingEmail) && !adminEmailItems.includes(pendingEmail)) {
+            adminEmailItems.push(pendingEmail);
+            pendingInp.value = '';
+            renderAdminEmailList();
+        }
+    }
+
     const btn = document.getElementById('btn-save-google');
     btn.disabled = true;
     try {
@@ -678,12 +776,13 @@ async function handleSaveGoogleSettings(e) {
             token: adminToken,
             data: {
                 clientId: document.getElementById('setting-google-client-id').value.trim(),
-                adminEmails: document.getElementById('setting-admin-emails').value.trim()
+                adminEmails: adminEmailItems.join(', ')
             }
         });
         if (!res || !res.success) throw new Error((res && res.error) || 'บันทึกไม่สำเร็จ');
         googleSettings = res.googleSettings || googleSettings;
         googleClientId = googleSettings.clientId || '';
+        loadGoogleSettingsForm();
         showToast(res.message || 'บันทึกการตั้งค่า Google เรียบร้อยแล้ว', 'success');
     } catch (err) {
         showToast(err.message, 'error');
