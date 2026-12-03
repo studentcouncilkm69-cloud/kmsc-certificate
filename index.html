@@ -31,29 +31,37 @@
     <!-- ==================== HEADER ==================== -->
     <header class="bg-white border-b border-gray-100 sticky top-0 z-40 shadow-sm">
         <div class="max-w-4xl mx-auto px-3.5 sm:px-4 h-15 sm:h-16 py-2 flex items-center justify-between gap-2">
-            <div class="flex items-center gap-2.5 sm:gap-3 select-none min-w-0">
-                <!-- โลโก้โรงเรียน (แตะ 1 ครั้งกลับหน้าแรก / แตะ 5 ครั้งภายใน 2 วินาที เพื่อเข้าสู่หน้า Admin Login) -->
-                <button type="button" id="secret-logo-btn" class="w-10 h-10 sm:w-11 sm:h-11 rounded-full overflow-hidden flex items-center justify-center shrink-0 focus:outline-none active:scale-95 transition-transform cursor-pointer" style="touch-action: manipulation;" title="หน้าแรก (สภานักเรียนโรงเรียนคำม่วง)">
+            <div onclick="goHomePage()" class="flex items-center gap-2.5 sm:gap-3 select-none min-w-0 cursor-pointer group" title="กลับหน้าแรก">
+                <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-full overflow-hidden flex items-center justify-center shrink-0 active:scale-95 transition-transform">
                     <img src="https://i.postimg.cc/wBN5btrp/rong-re-yn-kham-wng.png" alt="โลโก้โรงเรียนคำม่วง" class="w-full h-full object-contain pointer-events-none" onerror="this.src='https://placehold.co/80x80/d91b42/ffffff?text=KM'">
-                </button>
-                <div onclick="goHomePage()" class="leading-tight min-w-0 cursor-pointer group" title="กลับหน้าแรก">
+                </div>
+                <div class="leading-tight min-w-0">
                     <h1 class="text-[14px] sm:text-base font-extrabold text-gray-900 group-hover:text-[#d91b42] transition-colors tracking-tight truncate">ระบบคลังเกียรติบัตรออนไลน์</h1>
                     <p class="text-[9px] sm:text-[11px] font-semibold text-gray-400 tracking-wider uppercase truncate">CERTIFICATE ARCHIVE SYSTEM</p>
                 </div>
             </div>
 
-            <!-- ปุ่มควบคุมเมื่ออยู่ในโหมด Admin -->
-            <div id="header-admin-controls" class="hidden items-center gap-1.5 sm:gap-2 shrink-0">
-                <button type="button" onclick="exitAdminView()" class="px-2.5 sm:px-3 py-1.5 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-bold flex items-center gap-1 transition-colors">
-                    <i class="ph-bold ph-house"></i> <span class="hidden sm:inline">หน้าหลัก</span>
+            <!-- ปุ่มด้านขวาของ Header -->
+            <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                <!-- ปุ่มไอคอนดูตารางเรียน (Lazy Load แยกไฟล์ ไม่กระทบระบบเดิม) -->
+                <button type="button" id="header-timetable-btn" onclick="openTimetableModal()" title="ดูตารางเรียน" aria-label="ดูตารางเรียน" class="w-9 h-9 sm:w-auto sm:h-auto sm:px-3 sm:py-1.5 rounded-full bg-red-50/80 hover:bg-red-100 border border-red-100 text-[#d91b42] text-xs font-bold flex items-center justify-center gap-1.5 transition-colors shrink-0">
+                    <i class="ph-bold ph-calendar-blank text-base sm:text-sm"></i>
+                    <span class="hidden sm:inline">ตารางเรียน</span>
                 </button>
-                <button type="button" onclick="logoutAdmin()" class="px-2.5 sm:px-3 py-1.5 rounded-full bg-red-50 hover:bg-red-100 text-[#d91b42] text-xs font-bold flex items-center gap-1 transition-colors">
-                    <i class="ph-bold ph-sign-out"></i> <span class="hidden sm:inline">ออกจากระบบ</span>
-                </button>
-            </div>
 
-            <!-- ปุ่มเข้าสู่ระบบด้วย Google / โปรไฟล์ผู้ใช้ (แสดงในหน้า Public) -->
-            <div id="header-user-controls" class="hidden items-center gap-1.5 sm:gap-2 shrink-0"></div>
+                <!-- ปุ่มควบคุมเมื่ออยู่ในโหมด Admin -->
+                <div id="header-admin-controls" class="hidden items-center gap-1.5 sm:gap-2 shrink-0">
+                    <button type="button" onclick="exitAdminView()" class="px-2.5 sm:px-3 py-1.5 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-bold flex items-center gap-1 transition-colors">
+                        <i class="ph-bold ph-house"></i> <span class="hidden sm:inline">หน้าหลัก</span>
+                    </button>
+                    <button type="button" onclick="logoutAdmin()" class="px-2.5 sm:px-3 py-1.5 rounded-full bg-red-50 hover:bg-red-100 text-[#d91b42] text-xs font-bold flex items-center gap-1 transition-colors">
+                        <i class="ph-bold ph-sign-out"></i> <span class="hidden sm:inline">ออกจากระบบ</span>
+                    </button>
+                </div>
+
+                <!-- ปุ่มเข้าสู่ระบบด้วย Google / โปรไฟล์ผู้ใช้ (แสดงในหน้า Public) -->
+                <div id="header-user-controls" class="hidden items-center gap-1.5 sm:gap-2 shrink-0"></div>
+            </div>
         </div>
     </header>
 
@@ -311,34 +319,7 @@
 
     <!-- ==================== PUBLIC & SHARED MODALS ==================== -->
 
-    <!-- 1. Admin Login Modal -->
-    <div id="modal-login" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-[100] hidden flex items-center justify-center p-4">
-        <div class="bg-white rounded-3xl p-6 w-full max-w-xs shadow-2xl">
-            <div class="flex justify-between items-center mb-4">
-                <h3 class="text-base font-extrabold text-gray-900 flex items-center gap-1.5">
-                    <i class="ph-fill ph-lock-key text-[#d91b42]"></i> เข้าสู่ระบบแอดมิน
-                </h3>
-                <button type="button" onclick="document.getElementById('modal-login').classList.add('hidden')" class="text-gray-400 hover:text-gray-600 bg-gray-100 rounded-full p-1.5">
-                    <i class="ph-bold ph-x"></i>
-                </button>
-            </div>
-            <form id="login-form" onsubmit="handleAdminLogin(event)" class="space-y-3">
-                <div>
-                    <label class="block text-xs font-bold text-gray-600 mb-1">ชื่อผู้ใช้</label>
-                    <input type="text" id="login-username" required autocomplete="username" class="w-full border border-gray-200 rounded-xl py-2.5 px-3 text-sm focus:outline-none focus:border-[#d91b42]">
-                </div>
-                <div>
-                    <label class="block text-xs font-bold text-gray-600 mb-1">รหัสผ่าน</label>
-                    <input type="password" id="login-password" required autocomplete="current-password" class="w-full border border-gray-200 rounded-xl py-2.5 px-3 text-sm focus:outline-none focus:border-[#d91b42]">
-                </div>
-                <button type="submit" id="btn-login-submit" class="w-full py-2.5 rounded-xl bg-[#d91b42] hover:bg-[#b51435] text-white text-sm font-bold shadow-sm transition-colors">
-                    เข้าสู่ระบบ
-                </button>
-            </form>
-        </div>
-    </div>
-
-    <!-- 2. Certificate Preview Modal -->
+    <!-- 1. Certificate Preview Modal -->
     <div id="modal-preview" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-[110] hidden flex items-center justify-center p-3 sm:p-6">
         <div class="bg-white rounded-3xl w-full max-w-3xl max-h-[92vh] flex flex-col overflow-hidden shadow-2xl">
             <div class="px-5 py-3.5 border-b border-gray-100 flex items-center justify-between gap-3">
@@ -378,7 +359,7 @@
         </div>
     </div>
 
-    <!-- 3. Share Activity & QR Code Modal -->
+    <!-- 2. Share Activity & QR Code Modal -->
     <div id="modal-share-activity" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-[105] hidden flex items-center justify-center p-4">
         <div class="bg-white rounded-3xl p-6 w-full max-w-sm shadow-2xl text-center">
             <div class="flex justify-between items-center mb-3">
@@ -416,7 +397,7 @@
         </div>
     </div>
 
-    <!-- 4. Custom Confirm Modal (Red Shredder Delete Animation) -->
+    <!-- 3. Custom Confirm Modal (Red Shredder Delete Animation) -->
     <div id="modal-confirm" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-[120] hidden flex items-center justify-center p-4">
         <div class="bg-white rounded-3xl p-6 w-full max-w-[330px] shadow-2xl text-center">
             <div class="w-12 h-12 rounded-2xl bg-red-50 text-[#d91b42] flex items-center justify-center mx-auto mb-3">
@@ -454,7 +435,7 @@
         </div>
     </div>
 
-    <!-- 5. Submit Certificate Contact Modal (สำหรับครู / หน่วยงาน) -->
+    <!-- 4. Submit Certificate Contact Modal (สำหรับครู / หน่วยงาน) -->
     <div id="modal-submit-cert" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-[115] hidden flex items-center justify-center p-3 sm:p-4">
         <div class="bg-white rounded-3xl w-full max-w-md max-h-[90vh] flex flex-col overflow-hidden shadow-2xl animate-fade-in">
             <div class="px-5 py-4 border-b border-gray-100 flex justify-between items-start gap-2">
@@ -533,7 +514,7 @@
         </div>
     </div>
 
-    <!-- 6. Google Sign-In Modal -->
+    <!-- 5. Google Sign-In Modal -->
     <div id="modal-google-login" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-[115] hidden flex items-center justify-center p-4">
         <div class="bg-white rounded-3xl p-6 w-full max-w-sm shadow-2xl text-center animate-fade-in">
             <div class="flex justify-between items-center mb-3">
@@ -554,7 +535,7 @@
         </div>
     </div>
 
-    <!-- 7. User Profile & My Certificates Modal -->
+    <!-- 6. User Profile & My Certificates Modal -->
     <div id="modal-user-profile" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-[115] hidden flex items-center justify-center p-3 sm:p-4">
         <div class="bg-white rounded-3xl w-full max-w-2xl max-h-[92vh] flex flex-col overflow-hidden shadow-2xl animate-fade-in">
             <div class="px-5 py-4 border-b border-gray-100 bg-gradient-to-r from-red-50/70 to-white flex items-center justify-between gap-3">
@@ -745,7 +726,7 @@
     <!-- Toast Notification -->
     <div id="toast-container" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[130] flex flex-col gap-2 w-[90%] max-w-sm pointer-events-none"></div>
 
-    <!-- Core & Public Scripts (Admin & AI จะถูกโหลดแบบ Lazy Load เฉพาะตอนเปิดใช้งาน) -->
+    <!-- Core & Public Scripts (Admin, AI และ ตารางเรียน จะถูกโหลดแบบ Lazy Load เฉพาะตอนเปิดใช้งาน) -->
     <script src="js/core.js"></script>
     <script src="js/public.js"></script>
     <script src="js/profile.js"></script>
