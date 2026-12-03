@@ -105,6 +105,17 @@ async function ensureAdminAiModuleLoaded() {
     }
 }
 
+async function openTimetableModal() {
+    try {
+        await loadScriptOnce('js/timetable.js');
+        if (typeof window.showTimetableModal === 'function') {
+            window.showTimetableModal();
+        }
+    } catch (err) {
+        showToast(err.message || 'ไม่สามารถโหลดหน้าต่างตารางเรียนได้', 'error');
+    }
+}
+
 // ================= FORMATTING & PARSING UTILITIES =================
 
 function escapeHtml(str) {
@@ -486,7 +497,7 @@ function renderVisitStats(stats) {
     if (statToday) statToday.textContent = today.toLocaleString('th-TH');
 }
 
-// ================= NAVIGATION, SECRET TAP & ADMIN ENTRY =================
+// ================= NAVIGATION & ADMIN ENTRY =================
 
 function goHomePage() {
     const adminView = document.getElementById('admin-view');
@@ -497,68 +508,6 @@ function goHomePage() {
     updateActivityUrlParam('');
     switchPublicTab('search');
     window.scrollTo({ top: 0, behavior: 'smooth' });
-}
-
-function initSecretLogoTap() {
-    const btn = document.getElementById('secret-logo-btn');
-    if (!btn) return;
-    let tapCount = 0;
-    let tapResetTimer = null;
-    let singleTapTimer = null;
-
-    btn.addEventListener('click', () => {
-        tapCount++;
-        clearTimeout(tapResetTimer);
-        clearTimeout(singleTapTimer);
-
-        if (tapCount >= 5) {
-            tapCount = 0;
-            if (adminToken) {
-                enterAdminView();
-            } else {
-                document.getElementById('login-form').reset();
-                document.getElementById('modal-login').classList.remove('hidden');
-                setTimeout(() => document.getElementById('login-username').focus(), 100);
-            }
-            return;
-        }
-
-        singleTapTimer = setTimeout(() => {
-            if (tapCount === 1) goHomePage();
-        }, 320);
-
-        tapResetTimer = setTimeout(() => {
-            tapCount = 0;
-        }, 2000);
-    });
-}
-
-async function handleAdminLogin(e) {
-    e.preventDefault();
-    const username = document.getElementById('login-username').value.trim();
-    const password = document.getElementById('login-password').value.trim();
-    const btn = document.getElementById('btn-login-submit');
-    btn.disabled = true;
-    btn.textContent = 'กำลังเข้าสู่ระบบ...';
-
-    try {
-        const res = await apiPost({ action: 'login', username, password });
-        if (!res || !res.success) {
-            throw new Error((res && res.error) || 'เข้าสู่ระบบไม่สำเร็จ');
-        }
-        adminToken = res.token;
-        adminUser = res.user;
-        sessionStorage.setItem('kmsc_admin_token', adminToken);
-        sessionStorage.setItem('kmsc_admin_user', JSON.stringify(adminUser));
-        document.getElementById('modal-login').classList.add('hidden');
-        showToast('เข้าสู่ระบบแอดมินเรียบร้อยแล้ว', 'success');
-        await enterAdminView();
-    } catch (err) {
-        showToast(err.message || 'ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง', 'error');
-    } finally {
-        btn.disabled = false;
-        btn.textContent = 'เข้าสู่ระบบ';
-    }
 }
 
 async function enterAdminView() {
@@ -726,7 +675,6 @@ function closePreviewModal() {
 // ================= BOOTSTRAP =================
 
 window.addEventListener('DOMContentLoaded', () => {
-    initSecretLogoTap();
     if (typeof loadPublicData === 'function') {
         loadPublicData();
     }
